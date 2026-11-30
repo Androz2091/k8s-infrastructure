@@ -69,9 +69,9 @@ spec:
               value: "true"
             - name: MONICA_SEARCH_ENGINE_INDEXING
               value: "false"
-            # to turn off once the account exists
+            # off: the account exists (2026-11-29); turn on only to create another one
             - name: MONICA_REGISTRATION_ENABLED
-              value: "true"
+              value: "false"
           envFrom: &envFrom
             - secretRef:
                 name: monica-v6-secrets
