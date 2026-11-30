@@ -58,6 +58,10 @@ spec:
               value: PDFDing
             - name: TINYAUTH_OIDC_CLIENTS_PDFDING_TRUSTEDREDIRECTURIS
               value: https://pdfding.androz2091.fr/accountoidc/login/callback/
+            - name: TINYAUTH_OIDC_CLIENTS_MONICAV6_NAME
+              value: Monica
+            - name: TINYAUTH_OIDC_CLIENTS_MONICAV6_TRUSTEDREDIRECTURIS
+              value: https://monicav6.androz2091.fr/sso/openidconnect/callback
             - name: TINYAUTH_UI_BACKGROUNDIMAGE
               value: "https://photos.androz2091.fr/api/assets/f555dced-a633-48be-b84b-ba475c8b2493/thumbnail?key=09zMecTGWSuy1epLVhWg1fXRhj8lJP1AdZ3-v2UGK-z3f2K7-_TDb1bjwIJIIcAKhOI&size=preview&c=mxgWDYJQindeh3iHeHeHh5z20ok%2F&edited=true"
           envFrom:
@@ -67,6 +71,8 @@ spec:
                 name: tinyauth-oidc
             - secretRef:
                 name: tinyauth-oidc-grafana   # Grafana's client ID and secret (#104 part 2)
+            - secretRef:
+                name: tinyauth-oidc-monicav6  # Monica v6's, also read by monica-v6 (same namespace)
           volumeMounts:
             - name: tinyauth-data
               mountPath: /data

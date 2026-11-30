@@ -72,6 +72,22 @@ spec:
             # off: the account exists (2026-11-29); turn on only to create another one
             - name: MONICA_REGISTRATION_ENABLED
               value: "false"
+            # "Sign in with tinyauth": link it once from Settings > Security. The client ID and secret
+            # come from tinyauth's own copy (home/tinyauth): sync tinyauth before this app.
+            - name: OIDC_NAME
+              value: tinyauth
+            - name: OIDC_BASE_URL
+              value: https://auth.androz2091.fr
+            - name: OIDC_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: tinyauth-oidc-monicav6
+                  key: TINYAUTH_OIDC_CLIENTS_MONICAV6_CLIENTID
+            - name: OIDC_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: tinyauth-oidc-monicav6
+                  key: TINYAUTH_OIDC_CLIENTS_MONICAV6_CLIENTSECRET
           envFrom: &envFrom
             - secretRef:
                 name: monica-v6-secrets
