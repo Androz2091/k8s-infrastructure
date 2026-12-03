@@ -53,7 +53,7 @@ spec:
             # kubeadm's own etcd image: etcdctl and etcdutl of the server's version (no shell inside).
             # A Kubernetes upgrade can change it: `sudo crictl ps --name '^etcd$' -o yaml | grep image:`
             - name: save
-              image: registry.k8s.io/etcd:3.6.6-0
+              image: registry.k8s.io/etcd:3.6.8-0
               command:
                 - etcdctl
                 - --endpoints=https://127.0.0.1:2379
@@ -83,7 +83,7 @@ spec:
                   memory: 256Mi
             # fails the job on a truncated or corrupt file; prints hash, revision and key count
             - name: check
-              image: registry.k8s.io/etcd:3.6.6-0
+              image: registry.k8s.io/etcd:3.6.8-0
               command: ["etcdutl", "snapshot", "status", "/snapshot/etcd.db", "-w", "table"]
               volumeMounts:
                 - name: snapshot
