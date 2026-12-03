@@ -98,7 +98,7 @@ spec:
             # the snapshot holds every Secret in clear: root-only on the VPS (any shell does; this image
             # is pulled for the upload anyway)
             - name: keep
-              image: rclone/rclone:1.75.1
+              image: rclone/rclone:1.76.0
               command: ["/bin/sh", "-ec"]
               args:
                 - |
@@ -121,7 +121,7 @@ spec:
                   memory: 256Mi
           containers:
             - name: upload
-              image: rclone/rclone:1.75.1
+              image: rclone/rclone:1.76.0
               env:
                 - name: RCLONE_CONFIG_OVH_TYPE
                   value: s3
