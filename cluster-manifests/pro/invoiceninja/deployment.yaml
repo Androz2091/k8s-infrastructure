@@ -17,7 +17,7 @@ spec:
     spec:
       initContainers:
         - name: fix-permissions
-          image: invoiceninja/invoiceninja:5.13.50
+          image: invoiceninja/invoiceninja:5.14.1
           command: ["/bin/sh", "-c"]
           args:
             - |
@@ -33,7 +33,7 @@ spec:
             runAsUser: 0
       containers:
         - name: invoiceninja
-          image: invoiceninja/invoiceninja:5.13.50
+          image: invoiceninja/invoiceninja:5.14.1
           imagePullPolicy: IfNotPresent
           # command: ["/bin/sh"]
           # args: ["-c", "sleep 999999"]
@@ -135,7 +135,7 @@ spec:
         # the image's supervisord already runs schedule:work and 2 queue:work in the container above:
         # no scheduler/queue-worker containers next to it (they ran every task twice, #110)
         - name: nginx
-          image: nginx:1.30.7-alpine # stable branch
+          image: nginx:1.30.8-alpine # stable branch
           imagePullPolicy: IfNotPresent
           
           ports:

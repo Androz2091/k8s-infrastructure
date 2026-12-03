@@ -20,7 +20,7 @@ spec:
     spec:
       containers:
         - name: tautulli
-          image: lscr.io/linuxserver/tautulli:2.18.2
+          image: lscr.io/linuxserver/tautulli:2.19.1
           imagePullPolicy: IfNotPresent
 
           env:

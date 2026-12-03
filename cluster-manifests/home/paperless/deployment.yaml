@@ -22,7 +22,7 @@ spec:
         - name: webserver
           # 3.x (docs/migration-v3.md, from 2.20.15 only): rebuilds the search index (Tantivy) at
           # first start, no way back but the database dump
-          image: ghcr.io/paperless-ngx/paperless-ngx:3.4.1
+          image: ghcr.io/paperless-ngx/paperless-ngx:3.5.1
           imagePullPolicy: IfNotPresent
           env:
             - name: USERMAP_UID
