@@ -29,7 +29,7 @@ spec:
       containers:
         - name: monica
           # upstream publishes no v6 image: built by .github/workflows/monica-image.yml
-          image: &image ghcr.io/androz2091/monica:6.0.0-preview.1
+          image: &image ghcr.io/androz2091/monica:6.0.0-preview.1-75-g18447bb
           imagePullPolicy: IfNotPresent
 
           env: &env
