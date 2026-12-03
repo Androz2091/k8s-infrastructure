@@ -53,6 +53,11 @@ cloud.androz2091.fr {
     }
 }
 
+mealie.androz2091.fr {
+    import tinyauth_auth
+    reverse_proxy http://mealie.home.svc.cluster.local:80
+}
+
 vault.androz2091.fr {
     reverse_proxy http://vaultwarden.home.svc.cluster.local:80
 }

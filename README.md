@@ -35,7 +35,7 @@ One namespace per kind of app, one ArgoCD app per folder of `cluster-manifests/<
 | Namespace | What runs there |
 |---|---|
 | `pro` | my freelance work: androz2091.fr, Invoice Ninja, Umami, Haste, Diswho, slash-commands-gui, flepguessr, AndrozDev bot |
-| `home` | personal: Vaultwarden, Immich, Paperless, FileBrowser, AirTrail, Bonds, Monica, Shlink, TimeTagger, PDFDing, changedetection, superwaymo, tinyauth |
+| `home` | personal: Vaultwarden, Immich, Paperless, FileBrowser, AirTrail, Bonds, Monica, Mealie, Shlink, TimeTagger, PDFDing, changedetection, superwaymo, tinyauth |
 | `managed` | my clients' Discord bots |
 | `sushiflix` | media: Plex, Jellyfin, Radarr, Sonarr, qBittorrent, SABnzbd, Tautulli, Overseerr, h5ai |
 | `db` | the shared PostgreSQL, pgAdmin |
@@ -128,6 +128,7 @@ Each app in the shared `db/postgresql` connects with its own role, scoped to its
 | `umami`     | `pro/umami-analytics` |
 | `monica`    | `home/monica` |
 | `monica_v6` | `home/monica-v6` |
+| `mealie`    | `home/mealie` |
 | `shlink`    | `home/shlink` |
 | `paperless` | `home/paperless` |
 | `bonds`     | `home/bonds` |
