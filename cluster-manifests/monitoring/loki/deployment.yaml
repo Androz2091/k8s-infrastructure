@@ -15,9 +15,10 @@ spec:
     spec:
       containers:
         - name: loki
-          # 3.5.x: the last line on AWS SDK v1 for S3 (3.6 moves to v2, untested against OVH). No shell
-          # in the image since 3.5.8
-          image: grafana/loki:3.5.12@sha256:c2a6860c2f94ecc98fffce7c10e6c8b350cf25e2ea3daa255dff27d7c6a4dffc
+          # 3.6 moved S3 to AWS SDK v2: checked against OVH on 2026-12-03 (flush, then query back). If
+          # S3 writes fail, 3.5.12@sha256:c2a6860c2f94ecc98fffce7c10e6c8b350cf25e2ea3daa255dff27d7c6a4dffc
+          # is the last v1 build. No shell in the image since 3.5.8
+          image: grafana/loki:3.7.11@sha256:4c86f2ad5003304c8da84d29da2279b04eb999d716f8089c88e4fa4a44b0781e
           args:
             - "-config.file=/etc/loki/loki-config.yaml"
             - "-config.expand-env=true"
