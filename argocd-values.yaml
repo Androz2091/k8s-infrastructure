@@ -1,11 +1,7 @@
 # Values : https://github.com/argoproj/argo-helm/blob/main/charts/argo-cd/values.yaml
 
-# The chart follows the latest Argo CD minor only: it stopped at v3.4.6 when 3.5 came out. v3.4.16
-# has the October and November 2026 security fixes (CVE-2026-77299 and the seven advisories of
-# v3.4.15); same CRDs as v3.4.2
-global:
-  image:
-    tag: v3.4.16
+# Chart 10.20.4 = Argo CD v3.6.4, its own image (no tag pin: the chart follows the latest minor).
+# Since chart 10 it also writes Argo CD's NetworkPolicies; Flannel doesn't enforce them.
 
 ## Argo Configs
 configs:
