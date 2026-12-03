@@ -62,6 +62,10 @@ spec:
               value: Monica
             - name: TINYAUTH_OIDC_CLIENTS_MONICAV6_TRUSTEDREDIRECTURIS
               value: https://monicav6.androz2091.fr/sso/openidconnect/callback
+            - name: TINYAUTH_OIDC_CLIENTS_MEALIE_NAME
+              value: Mealie
+            - name: TINYAUTH_OIDC_CLIENTS_MEALIE_TRUSTEDREDIRECTURIS
+              value: https://mealie.androz2091.fr/login
             - name: TINYAUTH_UI_BACKGROUNDIMAGE
               value: "https://photos.androz2091.fr/api/assets/f555dced-a633-48be-b84b-ba475c8b2493/thumbnail?key=09zMecTGWSuy1epLVhWg1fXRhj8lJP1AdZ3-v2UGK-z3f2K7-_TDb1bjwIJIIcAKhOI&size=preview&c=mxgWDYJQindeh3iHeHeHh5z20ok%2F&edited=true"
           envFrom:
@@ -73,6 +77,8 @@ spec:
                 name: tinyauth-oidc-grafana   # Grafana's client ID and secret (#104 part 2)
             - secretRef:
                 name: tinyauth-oidc-monicav6  # Monica v6's, also read by monica-v6 (same namespace)
+            - secretRef:
+                name: tinyauth-oidc-mealie    # Mealie's, also read by mealie (same namespace)
           volumeMounts:
             - name: tinyauth-data
               mountPath: /data
