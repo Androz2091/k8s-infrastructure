@@ -11,9 +11,9 @@ permissions:
   packages: write
 
 env:
-  VERSION: 6.0.0-preview.1
-  # the commit of the v6.0.0-preview.1 tag
-  COMMIT: 0f2f7d85ca9dd515a7fb4fb59803ec41283fb7e4
+  VERSION: 6.0.0-preview.1-75-g18447bb
+  # main on 2026-12-02, 75 commits after the v6.0.0-preview.1 tag
+  COMMIT: 18447bb01035e23dbf37587b592d4e8dc70e8ca8
 
 jobs:
   build:
