@@ -265,11 +265,20 @@ To add a node, run the playbook on it, then `kubeadm join` it with a fresh token
 
 ### Install a CNI plugin
 
-Flannel gives each pod an IP and carries pod traffic between the nodes. Same version as the cluster, then pointed at the WireGuard tunnel (it takes the MTU from `wg0` by itself: 1370):
+Flannel gives each pod an IP and carries pod traffic between the nodes, through the WireGuard tunnel (`--iface=wg0`; it takes the MTU from `wg0` by itself: 1370). The flag goes into the manifest before applying it, so an upgrade never rolls the pods out without it:
 
 ```sh
-kubectl apply -f https://github.com/flannel-io/flannel/releases/download/v0.25.6/kube-flannel.yml
-kubectl -n kube-flannel patch ds kube-flannel-ds --type=json -p '[{"op":"add","path":"/spec/template/spec/containers/0/args/-","value":"--iface=wg0"}]'
+curl -sL https://github.com/flannel-io/flannel/releases/download/v0.28.11/kube-flannel.yml |
+  sed 's/^        - --kube-subnet-mgr$/&\n        - --iface=wg0/' > kube-flannel.yml
+kubectl apply -f kube-flannel.yml
+```
+
+Upgrading from 0.25.x: 0.26 added `k8s-app: flannel` to the DaemonSet's selector, which can't change in place. Label the running pods, delete only the DaemonSet, then apply: the new DaemonSet adopts the pods and replaces them one node at a time (done on 2026-12-03, 0.25.6 → 0.28.11):
+
+```sh
+kubectl -n kube-flannel label pod -l app=flannel k8s-app=flannel
+kubectl -n kube-flannel delete ds kube-flannel-ds --cascade=orphan
+kubectl apply -f kube-flannel.yml
 ```
 
 ### Install Caddy
