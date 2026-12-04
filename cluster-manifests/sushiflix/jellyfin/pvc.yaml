@@ -8,4 +8,5 @@ spec:
   storageClassName: longhorn
   resources:
     requests:
-      storage: 5Gi
+      # Jellyfin 12 refuses to start with less than 2 GiB free in /config/data (2026-12-03: 4 of 5 used)
+      storage: 10Gi
