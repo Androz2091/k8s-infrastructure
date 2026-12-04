@@ -28,8 +28,9 @@ spec:
             value: "0"
       containers:
         - name: monica
-          # upstream publishes no v6 image: built by .github/workflows/monica-image.yml
-          image: &image ghcr.io/androz2091/monica:6.0.0-preview.1-75-g18447bb
+          # upstream's own image (their Docker workflow builds main since 2026-12-03), main at 98cafc1.
+          # The tag moves with main, so the digest pins it; the revision label says which commit
+          image: &image ghcr.io/monicahq/monica:main-apache@sha256:df58808646a90ecf024f56c1a72e16abc02a8c62a8aef2de4a4aac154340145a
           imagePullPolicy: IfNotPresent
 
           env: &env
