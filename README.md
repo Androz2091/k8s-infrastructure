@@ -492,6 +492,10 @@ Restarting CRI-O and kubelet on the same version leaves the running containers a
 
 The containers get a normal stop (Postgres shut down cleanly on 2026-11-01), and the apps take 20 to 40 minutes to come back: every volume reattaches on the HDDs, Harbor comes back last, and the apps that pull from it wait in crash-loop backoff. So on `ns561436`, install CRI-O in a quiet hour. Then `kubectl uncordon vps-ab240c42`.
 
+Before cordoning, take an etcd snapshot (`kubectl -n kube-system create job --from=cronjob/etcd-snapshot etcd-snapshot-before-<version>`): the job runs on the VPS, so it stays Pending while the VPS is cordoned. After each hop, the etcd-snapshot CronJob takes kubeadm's new etcd image, and the bare `backup-*-pod`s come back with `argocd app sync <app> --resource :Pod:<pod>`.
+
+On 2026-12-03 (1.35 → 1.36 → 1.37, etcd 3.6 → 3.7), the worker's apps were back about 10 and 6 minutes after the CRI-O switch. Jellyfin 12 refuses to start with less than 2 GiB free in `/config/data` (#228), which only shows at a restart.
+
 ### Troubleshooting
 
 #### Prometheus KubeClientCertificateExpiration
