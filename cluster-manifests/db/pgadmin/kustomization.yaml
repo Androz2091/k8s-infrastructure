@@ -2,7 +2,7 @@ helmCharts:
   - name: pgadmin4
     releaseName: pgadmin
     namespace: db
-    version: 1.70.4
+    version: 1.72.0
     repo: https://helm.runix.net
     valuesInline:
       # pgAdmin migrates its SQLite config database at start: never two pods on it
