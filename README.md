@@ -412,6 +412,10 @@ Do not forget the `\` before the `$` in the username.
 kubectl -n managed create secret docker-registry regcred --docker-server=harbor.androz2091.fr --docker-username="robot\$name" --docker-password="secret_token"
 ```
 
+### Harbor garbage collection
+
+Deleting a repository only removes its manifests: its layers stay on the `harbor-registry` volume until garbage collection deletes the ones no image uses any more. It runs weekly (Administration → Clean Up, Sunday 00:00 UTC), with "untagged artifacts" and "remove tag files" off. Set in the UI on 2026-12-04; it lives in Harbor's database, not in git, so set it again after a reinstall.
+
 ### Configure Longhorn backups (OVH Object Storage)
 
 Longhorn UI > `Settings` > `Backup Target`: `s3://longhornbackups@ca-east-tor/` (bucket `longhornbackups`, OVH region Toronto), credential secret `s3-secret`:
