@@ -19,9 +19,12 @@ helmCharts:
   - name: umami
     releaseName: umami-analytics
     namespace: pro
-    version: 8.1.0
+    version: 8.2.0
     repo: https://charts.christianhuth.de
     valuesInline:
+      # chart 8.2.0 ships 3.5.0; 3.5.1 is the same schema rebuilt on Node 22.23.5 (November security release)
+      image:
+        tag: "3.5.1"
       # one version at a time against the database
       deploymentStrategy:
         type: Recreate
