@@ -2,7 +2,7 @@ helmCharts:
   - name: harbor
     releaseName: harbor
     namespace: workflows
-    version: 1.19.4 # Harbor 2.15.4: the 2026-10-06 advisories (#120)
+    version: 1.19.4 # Harbor 2.15.4: the 2026-10-06 advisories (#120); images on 2.15.5 below
     repo: https://helm.goharbor.io
     valuesInline:
       externalURL: https://harbor.androz2091.fr
@@ -13,12 +13,52 @@ helmCharts:
       # jobservice:
       #   jobLoggers:
       #     - database # todo ask Sylvain about this
-      harborAdminPassword: this-must-be-changed # updated in the UI at first login
+      # Only read on Harbor's first start (core ignores it once the admin has a password). It used
+      # to sit here in clear; the live admin password differs from it (checked against Harbor's hash).
+      existingSecretAdminPassword: harbor-admin-password
       expose:
         type: clusterIP
         tls:
           enabled: false
+      # Harbor 2.15.5 before its chart: 1.19.5 (harbor-helm 1.19.0 branch, e5de6d1) only bumps these
+      # ten tags. Drop them when moving to chart 1.19.5
+      nginx:
+        image:
+          tag: v2.15.5
+      portal:
+        image:
+          tag: v2.15.5
+      core:
+        image:
+          tag: v2.15.5
+      jobservice:
+        image:
+          tag: v2.15.5
+      trivy:
+        image:
+          tag: v2.15.5
+      exporter:
+        image:
+          tag: v2.15.5
+      registry:
+        registry:
+          image:
+            tag: v2.15.5
+        controller:
+          image:
+            tag: v2.15.5
+      database:
+        internal:
+          image:
+            tag: v2.15.5
+      redis:
+        internal:
+          image:
+            tag: v2.15.5
 
 namespace: workflows
+
+resources:
+  - admin-password-sealed-secret.yaml
 
 patches: []
