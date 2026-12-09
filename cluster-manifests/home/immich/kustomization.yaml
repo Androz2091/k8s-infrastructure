@@ -34,6 +34,13 @@ helmCharts:
       # replaces the frozen bitnamilegacy/redis (#89); a queue and cache only, kept in an emptyDir
       valkey:
         enabled: true
+        controllers:
+          main:
+            containers:
+              main:
+                image:
+                  # Valkey 9.1.5 (SECURITY, 2026-12-09); the chart 0.13.4 pins 9.1.2: drop this once it moves past 9.1.5
+                  tag: 9.1.5-alpine@sha256:032c1b5d24d87497ad29fb4aeaad05205cf04a3659fa2971fb7a0c33644e6fee
 
 namespace: home
 
