@@ -19,16 +19,19 @@ spec:
     spec:
       securityContext:
         runAsNonRoot: true
-        runAsUser: 1000
-        runAsGroup: 1000
-        fsGroup: 1000
+        # the image's own user, www-data, since main 2026-12 (its storage/ and bootstrap/cache are www-data's)
+        runAsUser: 33
+        runAsGroup: 33
+        fsGroup: 33
+        # files on the volume were 1000's: the first start regroups them once
+        fsGroupChangePolicy: OnRootMismatch
         # Apache listens on port 80 without being root
         sysctls:
           - name: net.ipv4.ip_unprivileged_port_start
             value: "0"
       containers:
         - name: monica
-          # upstream's own image (their Docker workflow builds main since 2026-12-03), main at 98cafc1.
+          # upstream's own image (their Docker workflow builds main since 2026-12-03), main at b072074.
           # The tag moves with main, so the digest pins it; the revision label says which commit
           image: &image ghcr.io/monicahq/monica:main-apache@sha256:f1eeab8ff017fffebd32b6a103630e0d31fb8f9b59a111cb33c2f2c6779e15ff
           imagePullPolicy: IfNotPresent
