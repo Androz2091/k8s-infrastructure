@@ -33,7 +33,7 @@ spec:
         - name: monica
           # upstream's own image (their Docker workflow builds main since 2026-12-03), main at b072074.
           # The tag moves with main, so the digest pins it; the revision label says which commit
-          image: &image ghcr.io/monicahq/monica:main-apache@sha256:f1eeab8ff017fffebd32b6a103630e0d31fb8f9b59a111cb33c2f2c6779e15ff
+          image: &image ghcr.io/monicahq/monica:main-apache@sha256:bdefef8cb9673504ce58647c3f36314c32572ef625cc5d64d6cef0701c9a5c03
           imagePullPolicy: IfNotPresent
 
           env: &env
