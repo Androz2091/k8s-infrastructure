@@ -180,8 +180,21 @@ monica.androz2091.fr {
 }
 
 monicav6.androz2091.fr {
-    import tinyauth_auth
-    reverse_proxy http://monica-v6.home.svc.cluster.local:80
+    # Claude's connector (/mcp): Claude's servers can't sign in to tinyauth, so these addresses skip it.
+    # Monica still wants the token granted on /oauth/authorize, which stays behind tinyauth. Every Claude
+    # user shares these IPs ("Connectors" in https://platform.claude.com/docs/en/api/ip-addresses).
+    @claude {
+        remote_ip 160.79.104.0/21 153.61.216.0/21
+        path /mcp /oauth/register /oauth/token /.well-known/oauth-*
+    }
+    handle @claude {
+        reverse_proxy http://monica-v6.home.svc.cluster.local:80
+    }
+    # the rest through tinyauth
+    handle {
+        import tinyauth_auth
+        reverse_proxy http://monica-v6.home.svc.cluster.local:80
+    }
 }
 
 prometheus-grafana.androz2091.fr {
