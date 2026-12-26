@@ -35,7 +35,7 @@ One namespace per kind of app, one ArgoCD app per folder of `cluster-manifests/<
 | Namespace | What runs there |
 |---|---|
 | `pro` | my freelance work: androz2091.fr, Invoice Ninja, Umami, Haste, Diswho, slash-commands-gui, flepguessr, AndrozDev bot |
-| `home` | personal: Vaultwarden, Immich, Paperless, FileBrowser, AirTrail, Bonds, Monica, Mealie, Shlink, TimeTagger, PDFDing, changedetection, superwaymo, tinyauth |
+| `home` | personal: Vaultwarden, Immich, Paperless, FileBrowser, AirTrail, Bonds, Monica, Mealie, Shlink, TimeTagger, PDFDing, changedetection, superwaymo, Lunch Money MCP, tinyauth |
 | `sushiflix` | media: Plex, Jellyfin, Radarr, Sonarr, qBittorrent, SABnzbd, Tautulli, Overseerr, h5ai |
 | `db` | the shared PostgreSQL, pgAdmin |
 | `workflows` | Harbor (the private image registry) |
@@ -168,6 +168,21 @@ Cluster-admin and DB-direct services that stay off the public internet. Port-for
 |---|---|---|
 | Argo CD | http://localhost:8080 | `kubectl -n argocd port-forward svc/argocd-server 8080:80` |
 | pgAdmin | http://localhost:8081 | `kubectl -n db port-forward svc/pgadmin-pgadmin4 8081:80` |
+
+### Claude connectors (MCP)
+
+claude.ai, on the phone too, can use two servers of this cluster: Monica (its own `/mcp`) and [Lunch Money](./cluster-manifests/home/lunchmoney-mcp/deployment.yaml). Caddy opens these routes to Claude's addresses only (`from_claude` in the [`Caddyfile`](./Caddyfile)), and each server also wants a token, granted once on a page behind tinyauth.
+
+Lunch Money, set up once: a DNS record, the Secret `lunchmoney-mcp-secrets` in `home`, [sealed](#sealed-secrets), then `https://lunchmoney-mcp.androz2091.fr/mcp` as a custom connector on claude.ai. On the page that opens, type `MCP_LIMITED_TOKEN`: Claude can then read everything and sort it (categories, tags, notes, splits, budgets), but not change an amount, a date or an account, nor delete a transaction.
+
+```yaml
+stringData:
+  LUNCHMONEY_API_TOKEN: …   # https://my.lunchmoney.app/developers
+  MCP_AUTH_TOKEN: …         # openssl rand -base64 36. Signs the tokens and gives full access: never type it on the page
+  MCP_LIMITED_TOKEN: …      # openssl rand -base64 36. Keep it in the password manager
+```
+
+A new `MCP_AUTH_TOKEN` disconnects every Claude at once.
 
 ### Enter a pod
 
