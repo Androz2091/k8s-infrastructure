@@ -35,7 +35,7 @@ One namespace per kind of app, one ArgoCD app per folder of `cluster-manifests/<
 | Namespace | What runs there |
 |---|---|
 | `pro` | my freelance work: androz2091.fr, Invoice Ninja, Umami, Haste, Diswho, slash-commands-gui, flepguessr, AndrozDev bot |
-| `home` | personal: Vaultwarden, Immich, Paperless, FileBrowser, AirTrail, Bonds, Monica, Mealie, Shlink, TimeTagger, PDFDing, changedetection, superwaymo, Lunch Money MCP, tinyauth |
+| `home` | personal: Vaultwarden, Immich, Paperless, FileBrowser, AirTrail, Bonds, Monica, Mealie, Shlink, TimeTagger, PDFDing, changedetection, superwaymo, Lunch Money MCP, Immich MCP, tinyauth |
 | `sushiflix` | media: Plex, Jellyfin, Radarr, Sonarr, qBittorrent, SABnzbd, Tautulli, Overseerr, h5ai |
 | `db` | the shared PostgreSQL, pgAdmin |
 | `workflows` | Harbor (the private image registry) |
@@ -182,7 +182,7 @@ Cluster-admin and DB-direct services that stay off the public internet. Port-for
 
 ### Claude connectors (MCP)
 
-claude.ai, on the phone too, can use two servers of this cluster: Monica (its own `/mcp`) and [Lunch Money](./cluster-manifests/home/lunchmoney-mcp/deployment.yaml). Caddy opens these routes to Claude's addresses only (`from_claude` in the [`Caddyfile`](./Caddyfile)), and each server also wants a token, granted once on a page behind tinyauth.
+claude.ai, on the phone too, can use three servers of this cluster: Monica (its own `/mcp`), [Lunch Money](./cluster-manifests/home/lunchmoney-mcp/deployment.yaml) and [Immich](./cluster-manifests/home/immich-mcp/deployment.yaml). Caddy opens these routes to Claude's addresses only (`from_claude` in the [`Caddyfile`](./Caddyfile)), and each server also wants a token, granted once on a page behind tinyauth.
 
 Lunch Money, set up once: a DNS record, the Secret `lunchmoney-mcp-secrets` in `home`, [sealed](#sealed-secrets), then `https://lunchmoney-mcp.androz2091.fr/mcp` as a custom connector on claude.ai. On the page that opens, type `MCP_LIMITED_TOKEN`: Claude can then read everything and sort it (categories, tags, notes, splits, budgets), but not change an amount, a date or an account, nor delete a transaction.
 
@@ -194,6 +194,8 @@ stringData:
 ```
 
 A new `MCP_AUTH_TOKEN` disconnects every Claude at once.
+
+Immich, read-only, set up once: a DNS record, the Secret `immich-mcp-secrets` in `home`, [sealed](#sealed-secrets) (only `IMMICH_MCP_SECRET`, from `openssl rand -base64 48`), then `https://immich-mcp.androz2091.fr/mcp` as a custom connector on claude.ai. On the page that opens, paste an Immich API key (Account Settings > API Keys) with only `asset.read`, `asset.view`, `asset.statistics`, `album.read`, `person.read` and `tag.read`: the server refuses a key that can do more. The key is stored nowhere here: Claude's token carries it, encrypted, for a year at most. To disconnect Claude, delete the key in Immich.
 
 ### Enter a pod
 

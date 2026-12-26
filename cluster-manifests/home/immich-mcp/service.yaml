@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: immich-mcp
+  namespace: home
+  labels:
+    app: immich-mcp
+spec:
+  type: ClusterIP
+  selector:
+    app: immich-mcp
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      protocol: TCP
