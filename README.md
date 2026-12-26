@@ -208,7 +208,7 @@ Cluster-admin and DB-direct services that stay off the public internet. Port-for
 
 ### Claude connectors (MCP)
 
-claude.ai, on the phone too, can use three servers of this cluster: Monica (its own `/mcp`), [Lunch Money](./cluster-manifests/home/lunchmoney-mcp/deployment.yaml) and [Immich](./cluster-manifests/home/immich-mcp/deployment.yaml). Caddy opens these routes to Claude's addresses only (`from_claude` in the [`Caddyfile`](./Caddyfile)), and each server also wants a token, granted once on a page behind tinyauth.
+claude.ai, on the phone too, can use three servers of this cluster: Monica (its own `/mcp`), [Lunch Money](./cluster-manifests/home/lunchmoney-mcp/deployment.yaml) and [Immich](./cluster-manifests/home/immich-mcp/deployment.yaml). Caddy opens these routes to Claude's addresses only (`from_claude` in the [`Caddyfile`](./Caddyfile)), and each server also wants a token, granted once on a page behind tinyauth. claude.ai remembers a server's tools for hours: after an update that adds some, open the connector on claude.ai, then the three-dot menu > Refresh tools list.
 
 Lunch Money, set up once: a DNS record, the Secret `lunchmoney-mcp-secrets` in `home`, [sealed](#sealed-secrets), then `https://lunchmoney-mcp.androz2091.fr/mcp` as a custom connector on claude.ai. On the page that opens, type `MCP_LIMITED_TOKEN`: Claude can then read everything and sort it (categories, tags, notes, splits, budgets), but not change an amount, a date or an account, nor delete a transaction.
 
