@@ -28,7 +28,7 @@ This cluster hosts personal services as well as the tools of my freelance busine
 
 ### Access
 
-The firewall lets in only SSH and web traffic, then Caddy decides who reaches which site. Only qBittorrent's ports for torrent peers (30081 and 30082) skip both, because Kubernetes opens them itself.
+The firewall lets in only SSH and web traffic, then Caddy decides who reaches which site.
 
 ```mermaid
 flowchart TB
