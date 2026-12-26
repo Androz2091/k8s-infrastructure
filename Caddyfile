@@ -21,6 +21,13 @@
     }
 }
 
+(from_claude) {
+    # Claude's connectors: its servers can't sign in to tinyauth, so the MCP routes let these addresses
+    # through. Every Claude user shares them ("Connectors" in
+    # https://platform.claude.com/docs/en/api/ip-addresses): the app behind must want its own token.
+    remote_ip 160.79.104.0/21 153.61.216.0/21
+}
+
 tagger.androz2091.fr, timetagger.androz2091.fr {
     reverse_proxy http://timetagger.home.svc.cluster.local:80
 }
@@ -169,11 +176,10 @@ monica.androz2091.fr {
 }
 
 monicav6.androz2091.fr {
-    # Claude's connector (/mcp): Claude's servers can't sign in to tinyauth, so these addresses skip it.
-    # Monica still wants the token granted on /oauth/authorize, which stays behind tinyauth. Every Claude
-    # user shares these IPs ("Connectors" in https://platform.claude.com/docs/en/api/ip-addresses).
+    # Claude's connector (/mcp) skips tinyauth. Monica still wants the token granted on
+    # /oauth/authorize, which stays behind tinyauth.
     @claude {
-        remote_ip 160.79.104.0/21 153.61.216.0/21
+        import from_claude
         path /mcp /oauth/register /oauth/token /.well-known/oauth-*
     }
     handle @claude {
@@ -183,6 +189,26 @@ monicav6.androz2091.fr {
     handle {
         import tinyauth_auth
         reverse_proxy http://monica-v6.home.svc.cluster.local:80
+    }
+}
+
+lunchmoney-mcp.androz2091.fr {
+    # only for Claude's connector, like Monica's /mcp
+    @claude {
+        import from_claude
+        path /mcp /register /token /.well-known/oauth-*
+    }
+    handle @claude {
+        reverse_proxy http://lunchmoney-mcp.home.svc.cluster.local:80
+    }
+    # the page that grants the token: tinyauth, then the server's own password
+    @consent path /authorize /consent
+    handle @consent {
+        import tinyauth_auth
+        reverse_proxy http://lunchmoney-mcp.home.svc.cluster.local:80
+    }
+    handle {
+        respond 404
     }
 }
 
