@@ -212,6 +212,25 @@ lunchmoney-mcp.androz2091.fr {
     }
 }
 
+immich-mcp.androz2091.fr {
+    # only for Claude's connector, like Lunch Money's
+    @claude {
+        import from_claude
+        path /mcp /register /token /.well-known/oauth-*
+    }
+    handle @claude {
+        reverse_proxy http://immich-mcp.home.svc.cluster.local:80
+    }
+    # the page that grants the token: tinyauth, then an Immich API key pasted there
+    handle /authorize {
+        import tinyauth_auth
+        reverse_proxy http://immich-mcp.home.svc.cluster.local:80
+    }
+    handle {
+        respond 404
+    }
+}
+
 prometheus-grafana.androz2091.fr {
     import tinyauth_auth
     reverse_proxy http://kube-prometheus-stack-grafana.monitoring.svc.cluster.local:80
