@@ -6,12 +6,6 @@
     }
 }
 
-(adminjs_auth) {
-    basic_auth {
-        admin $2y$12$.T3FhLVeNE9qKmushm9MH.s4/ZoxJNqDdyyA2Jwjz2H.VTaD.3Yo6
-    }
-}
-
 (tinyauth_auth) {
     # in this order: drop the identity headers a visitor may send, then copy tinyauth's.
     # FileBrowser trusts Remote-User (auth method "proxy")
@@ -92,11 +86,6 @@ qbt.androz2091.fr {
     # (cluster-manifests/sushiflix/qbittorrent/configmap.yaml). Removing this line opens the WebUI.
     import tinyauth_auth
     reverse_proxy http://qbittorrent.sushiflix.svc.cluster.local:80
-}
-
-evolution-markets-adminjs.androz2091.fr {
-    import adminjs_auth
-    reverse_proxy http://evolution-markets-discord-bot.managed.svc.cluster.local:80
 }
 
 diswho.androz2091.fr {
