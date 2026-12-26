@@ -1,0 +1,159 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: invidious
+  namespace: home
+  labels:
+    app: invidious
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: invidious
+  template:
+    metadata:
+      labels:
+        app: invidious
+    spec:
+      # the Service would add INVIDIOUS_PORT=tcp://…, which Invidious reads as its `port` setting and exits
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: invidious
+          image: quay.io/invidious/invidious:2.20261114.0
+          imagePullPolicy: IfNotPresent
+
+          env:
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: invidious-secrets
+                  key: DB_PASSWORD
+            # INVIDIOUS_<SETTING> overrides any top-level setting of INVIDIOUS_CONFIG
+            - name: INVIDIOUS_DATABASE_URL
+              value: postgres://invidious:$(DB_PASSWORD)@postgresql.db.svc.cluster.local:5432/invidious
+            - name: INVIDIOUS_HMAC_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: invidious-secrets
+                  key: HMAC_KEY
+            - name: INVIDIOUS_INVIDIOUS_COMPANION_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: invidious-secrets
+                  key: COMPANION_KEY
+            - name: INVIDIOUS_CONFIG
+              value: |
+                # creates the tables on the first start
+                check_tables: true
+                # the companion container below; browsers reach it through Invidious at /companion
+                invidious_companion:
+                  - private_url: http://127.0.0.1:8282/companion
+                domain: invidious.androz2091.fr
+                external_port: 443
+                https_only: true
+                # to turn off once the account exists
+                registration_enabled: true
+                statistics_enabled: false
+
+          ports:
+            - containerPort: 3000
+              name: http
+              protocol: TCP
+
+          # /api/v1/stats answers without calling YouTube
+          startupProbe:
+            httpGet:
+              path: /api/v1/stats
+              port: http
+            periodSeconds: 5
+            failureThreshold: 24
+          livenessProbe:
+            httpGet:
+              path: /api/v1/stats
+              port: http
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 5
+          readinessProbe:
+            httpGet:
+              path: /api/v1/stats
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+
+          securityContext:
+            runAsUser: 1000
+            runAsGroup: 1000
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 20m
+              memory: 64Mi
+            # Invidious is known to grow over time: the limit restarts it
+            limits:
+              memory: 1Gi
+
+        # fetches the player and the video streams from YouTube; replaces inv-sig-helper
+        - name: companion
+          # no release tags upstream: build date and commit
+          image: quay.io/invidious/invidious-companion:2026.11.27-2476628
+          imagePullPolicy: IfNotPresent
+
+          env:
+            # only Invidious, in this pod, talks to it
+            - name: HOST
+              value: 127.0.0.1
+            - name: PORT
+              value: "8282"
+            - name: SERVER_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: invidious-secrets
+                  key: COMPANION_KEY
+            # no PO tokens: see the PR. No proxy, IPv6 rotation, cookies or OAuth either (all off by default)
+            - name: JOBS_YOUTUBE_SESSION_PO_TOKEN_ENABLED
+              value: "false"
+
+          # it listens on 127.0.0.1, out of reach of an HTTP probe: the image's own checker calls /healthz
+          startupProbe:
+            exec:
+              command: ["/thc"]
+            periodSeconds: 5
+            failureThreshold: 24
+          livenessProbe:
+            exec:
+              command: ["/thc"]
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 5
+
+          volumeMounts:
+            - name: companion-cache
+              mountPath: /var/tmp/youtubei.js
+
+          securityContext:
+            runAsUser: 10001
+            runAsGroup: 65533
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 192Mi
+            limits:
+              memory: 512Mi
+
+      volumes:
+        # YouTube.js cache (player code), rebuilt on start
+        - name: companion-cache
+          emptyDir:
+            sizeLimit: 100Mi
