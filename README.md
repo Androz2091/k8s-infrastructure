@@ -43,6 +43,7 @@ flowchart TB
     private["<b>Private apps</b><br/>Paperless, Grafana…"]
     monica["<b>Monica</b>"]
     lunch["<b>Lunch Money</b>"]
+    immich["<b>Immich</b>"]
     public["<b>Public apps</b><br/>websites, Plex, Umami…"]
     db[("<b>PostgreSQL</b>")]
 
@@ -51,7 +52,9 @@ flowchart TB
     tinyauth --> monica --> db
     claude --> mcp --> monica
     mcp --> lunch
-    everyone --> open --> public --> db
+    mcp --> immich
+    everyone --> open --> immich
+    open --> public --> db
 ```
 
 ### 🦙 Acknowledgment
