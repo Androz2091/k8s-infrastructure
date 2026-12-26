@@ -4,6 +4,8 @@
 
 This repository contains the infrastructure configuration for my Kubernetes cluster, including all the manifests and documentation.
 
+### Hardware
+
 ```mermaid
 flowchart LR
     Internet(["Internet"])
@@ -22,7 +24,31 @@ flowchart LR
     DED -->|nightly| S3
 ```
 
-This cluster hosts personal services as well as client projects from my freelance business. All applications run on the main worker node, while the control plane runs on a separate VPS. This allows the worker node to be replaced without rebuilding the cluster, while the control plane’s NVMe storage keeps etcd fast. The cost of this setup at OVH is roughly $60/month.
+This cluster hosts personal services as well as the tools of my freelance business. All applications run on the main worker node, while the control plane runs on a separate VPS. This allows the worker node to be replaced without rebuilding the cluster, while the control plane’s NVMe storage keeps etcd fast. The cost of this setup at OVH is roughly $60/month.
+
+### Access
+
+The firewall lets in only SSH and web traffic, then Caddy decides who reaches which site. Only qBittorrent's ports for torrent peers (30081 and 30082) skip both, because Kubernetes opens them itself.
+
+```mermaid
+flowchart TB
+    internet(["Internet"])
+
+    fw["<b>Firewall</b>"]
+    caddy["<b>Caddy</b>"]
+
+    admin["<b>Admin tools</b><br/>Argo CD, pgAdmin"]
+    private["<b>Private apps</b><br/>Monica, Paperless, Grafana…"]
+    mcp["<b>MCP servers</b><br/>Monica, Lunch Money, Immich"]
+    public["<b>Public apps</b><br/>websites, Plex, Immich…"]
+
+    internet --> fw
+    fw -->|only me: SSH| admin
+    fw -->|HTTPS| caddy
+    caddy -->|only me: tinyauth| private
+    caddy -->|only Claude: IPs + token| mcp
+    caddy -->|everyone| public
+```
 
 ### 🦙 Acknowledgment
 
