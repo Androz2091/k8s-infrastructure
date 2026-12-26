@@ -64,4 +64,4 @@ spec:
             severity: warning
           annotations:
             summary: "The last complete offsite Longhorn backup run is more than 26 hours old."
-            description: "Check longhorn-system's offsite-daily-data-config jobs (longhorn/longhorn#14226 makes a run fail now and then)."
+            description: "Check longhorn-system's offsite-daily-data-config jobs."
