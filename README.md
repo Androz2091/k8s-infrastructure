@@ -388,13 +388,13 @@ kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.pas
 apt-get install open-iscsi -y
 helm repo add longhorn https://charts.longhorn.io
 helm repo update
-helm install longhorn longhorn/longhorn --namespace longhorn-system --create-namespace --version 1.13.0 --set persistence.defaultClassReplicaCount=1
+helm install longhorn longhorn/longhorn --namespace longhorn-system --create-namespace --version 1.13.1 --set persistence.defaultClassReplicaCount=1
 ```
 
 `defaultClassReplicaCount=1`: one node, so one copy per volume (the chart default is 3). Upgrades go one minor at a time (Longhorn refuses to skip one, and there is no downgrade; `--reuse-values` would keep the old images), then every volume moves to the new engine, since the next minor only live-upgrades engines of the previous one (#96):
 
 ```sh
-V=1.13.1   # the next one
+V=1.14.0   # the next one
 helm repo update longhorn
 helm upgrade longhorn longhorn/longhorn --namespace longhorn-system --version $V --set persistence.defaultClassReplicaCount=1 --timeout 15m
 # the engine image as Longhorn names it (1.10+ adds a docker.io/ prefix), once its state is "deployed"
