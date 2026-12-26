@@ -1,0 +1,67 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: immich-mcp
+  namespace: home
+  labels:
+    app: immich-mcp
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: immich-mcp
+  template:
+    metadata:
+      labels:
+        app: immich-mcp
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: immich-mcp
+          # lets Claude search and see the photos, never change them. A small project: pinned by digest,
+          # and this version's code was read. Read the diff before a bump
+          image: ghcr.io/miguelarios/immich-mcp:0.5.0@sha256:fb3aa0921fd630316e5be5f30ccc63ab14d60b51cefcda8e4c8d4ea9157c1132
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 3000
+              protocol: TCP
+          env:
+            - name: IMMICH_URL
+              value: http://immich-server:2283
+            - name: IMMICH_PUBLIC_URL
+              value: https://photos.androz2091.fr
+            - name: IMMICH_MCP_AUTH
+              value: oauth
+            - name: IMMICH_MCP_PUBLIC_URL
+              value: https://immich-mcp.androz2091.fr
+            # no password form: Immich itself only signs in through tinyauth
+            - name: IMMICH_MCP_PASSWORD_SIGN_IN
+              value: "false"
+            # "photos from June 15" means that day in this zone. For photos taken in France it runs from
+            # 9:00 to 9:00 the next day; France's zone would cut San Francisco days at 15:00
+            - name: TZ
+              value: America/Los_Angeles
+          envFrom:
+            - secretRef:
+                name: immich-mcp-secrets
+          readinessProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /healthz, port: http }
+            initialDelaySeconds: 10
+            periodSeconds: 30
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests: { cpu: 25m, memory: 96Mi }
+            limits: { cpu: 500m, memory: 256Mi }

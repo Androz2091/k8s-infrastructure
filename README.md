@@ -65,7 +65,7 @@ One namespace per kind of app, one ArgoCD app per folder of `cluster-manifests/<
 | Namespace | What runs there |
 |---|---|
 | `pro` | my freelance work: androz2091.fr, Invoice Ninja, Umami, Haste, Diswho, slash-commands-gui, flepguessr, AndrozDev bot |
-| `home` | personal: Vaultwarden, Immich, Paperless, FileBrowser, AirTrail, Bonds, Monica, Mealie, Shlink, TimeTagger, PDFDing, changedetection, superwaymo, tinyauth |
+| `home` | personal: Vaultwarden, Immich, Paperless, FileBrowser, AirTrail, Bonds, Monica, Mealie, Shlink, TimeTagger, PDFDing, changedetection, superwaymo, Lunch Money MCP, Immich MCP, tinyauth |
 | `sushiflix` | media: Plex, Jellyfin, Radarr, Sonarr, qBittorrent, SABnzbd, Tautulli, Overseerr, h5ai |
 | `db` | the shared PostgreSQL, pgAdmin |
 | `workflows` | Harbor (the private image registry) |
@@ -105,6 +105,17 @@ rclone copy pgdumps:<date>/<db>.dump .
 k -n db cp <db>.dump <postgres pod>:/tmp/
 k -n db exec <postgres pod> -- pg_restore -U postgres --clean --if-exists -d <db> /tmp/<db>.dump   # replaces its content
 ```
+
+Immich has its own Postgres (`immich-db`), which this job doesn't see: Immich dumps it every night at 02:00 UTC into `backups/`, on its library volume. Before a major version, stop the server, take one more and check that it reads back (done for 4.0.1). There is no downgrade: going back means restoring it.
+
+```sh
+k -n home scale deploy/immich-server --replicas=0
+k -n home exec immich-db-0 -- pg_dump -Fc -U immich immich | k -n home exec -i backup-immich-mnt-lib-pod -- sh -c 'cat > /mnt/library/backups/before-<version>.dump'
+k -n home exec backup-immich-mnt-lib-pod -- cat /mnt/library/backups/before-<version>.dump | k -n home exec -i immich-db-0 -- pg_restore -f /dev/null   # silent when the dump is whole
+argocd app sync immich   # deploys the new version and starts the server again
+```
+
+When a release changes the search models, as 4.0 did, index the photos again: Administration > Job Queues > Smart Search > All.
 
 ### etcd snapshots
 
@@ -198,6 +209,23 @@ Cluster-admin and DB-direct services that stay off the public internet. Port-for
 |---|---|---|
 | Argo CD | http://localhost:8080 | `kubectl -n argocd port-forward svc/argocd-server 8080:80` |
 | pgAdmin | http://localhost:8081 | `kubectl -n db port-forward svc/pgadmin-pgadmin4 8081:80` |
+
+### Claude connectors (MCP)
+
+claude.ai, on the phone too, can use three servers of this cluster: Monica (its own `/mcp`), [Lunch Money](./cluster-manifests/home/lunchmoney-mcp/deployment.yaml) and [Immich](./cluster-manifests/home/immich-mcp/deployment.yaml). Caddy opens these routes to Claude's addresses only (`from_claude` in the [`Caddyfile`](./Caddyfile)), and each server also wants a token, granted once on a page behind tinyauth.
+
+Lunch Money, set up once: a DNS record, the Secret `lunchmoney-mcp-secrets` in `home`, [sealed](#sealed-secrets), then `https://lunchmoney-mcp.androz2091.fr/mcp` as a custom connector on claude.ai. On the page that opens, type `MCP_LIMITED_TOKEN`: Claude can then read everything and sort it (categories, tags, notes, splits, budgets), but not change an amount, a date or an account, nor delete a transaction.
+
+```yaml
+stringData:
+  LUNCHMONEY_API_TOKEN: …   # https://my.lunchmoney.app/developers
+  MCP_AUTH_TOKEN: …         # openssl rand -base64 36. Signs the tokens and gives full access: never type it on the page
+  MCP_LIMITED_TOKEN: …      # openssl rand -base64 36. Keep it in the password manager
+```
+
+A new `MCP_AUTH_TOKEN` disconnects every Claude at once.
+
+Immich, read-only, set up once: a DNS record, the Secret `immich-mcp-secrets` in `home`, [sealed](#sealed-secrets) (only `IMMICH_MCP_SECRET`, from `openssl rand -base64 48`), then `https://immich-mcp.androz2091.fr/mcp` as a custom connector on claude.ai. On the page that opens, paste an Immich API key (Account Settings > API Keys) with only `asset.read`, `asset.view`, `asset.statistics`, `album.read`, `person.read` and `tag.read`: the server refuses a key that can do more. The key is stored nowhere here: Claude's token carries it, encrypted, for a year at most. To disconnect Claude, delete the key in Immich.
 
 ### Enter a pod
 
@@ -466,7 +494,7 @@ systemd-inhibit --list | grep kubelet   # "shutdown … delay": the lock that ma
 ```
 
 After a restart of `ns561436` (2026-11-01: about 45 min until every app was back on the HDDs):
-- **The `backup-*-pod`s** are bare Pods and don't come back: `argocd app sync <app> --resource :Pod:<pod>` (filebrowser, immich, paperless).
+- **The `backup-*-pod`s** are bare Pods and don't come back: `argocd app sync <app> --resource :Pod:<pod>` (filebrowser, immich, paperless). One that answers `Input/output error` lost its volume when Longhorn attached it again: delete it, then run the same command.
 - **CoreDNS** moves to the VPS while `ns561436` is down. Until #130 is applied, it can't reach the API there and the whole cluster loses DNS: `kubectl cordon vps-ab240c42` before a reboot, `uncordon` after.
 - **Plex** once came back hung (no HTTP, even inside its pod): `kubectl -n sushiflix delete pod -l app=plex`.
 

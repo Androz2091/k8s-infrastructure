@@ -1,0 +1,54 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lunchmoney-mcp
+  namespace: home
+  labels:
+    app: lunchmoney-mcp
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: lunchmoney-mcp
+  template:
+    metadata:
+      labels:
+        app: lunchmoney-mcp
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: lunchmoney-mcp
+          # lets Claude use Lunch Money. A small project that holds a full-access API token: pinned by digest,
+          # and this version's code was read. Read the diff before a bump
+          image: ghcr.io/squixx/lunchmoney-mcp:0.8.3@sha256:b6f7d69278bd12bd5eb406bc353d1b25b551f1219f646cd23b4691ff71def28b
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 3000
+              protocol: TCP
+          env:
+            - name: BASE_URL
+              value: https://lunchmoney-mcp.androz2091.fr
+          envFrom:
+            - secretRef:
+                name: lunchmoney-mcp-secrets
+          readinessProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /healthz, port: http }
+            initialDelaySeconds: 10
+            periodSeconds: 30
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests: { cpu: 25m, memory: 96Mi }
+            limits: { cpu: 500m, memory: 256Mi }
