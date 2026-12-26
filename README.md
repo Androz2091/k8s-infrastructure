@@ -36,7 +36,6 @@ One namespace per kind of app, one ArgoCD app per folder of `cluster-manifests/<
 |---|---|
 | `pro` | my freelance work: androz2091.fr, Invoice Ninja, Umami, Haste, Diswho, slash-commands-gui, flepguessr, AndrozDev bot |
 | `home` | personal: Vaultwarden, Immich, Paperless, FileBrowser, AirTrail, Bonds, Monica, Mealie, Shlink, TimeTagger, PDFDing, changedetection, superwaymo, tinyauth |
-| `managed` | my clients' Discord bots |
 | `sushiflix` | media: Plex, Jellyfin, Radarr, Sonarr, qBittorrent, SABnzbd, Tautulli, Overseerr, h5ai |
 | `db` | the shared PostgreSQL, pgAdmin |
 | `workflows` | Harbor (the private image registry) |
@@ -123,7 +122,7 @@ Each app in the shared `db/postgresql` connects with its own role, scoped to its
 
 | Role        | Used by |
 |-------------|---------|
-| `bots`      | All `managed/*` Discord bots |
+| `bots`      | No app any more: the databases of the Discord bots shut down in December 2026 |
 | `haste`     | `pro/haste-server` |
 | `umami`     | `pro/umami-analytics` |
 | `monica`    | `home/monica` |
@@ -409,7 +408,7 @@ kubectl apply -f coredns_patched_dns.yaml
 Do not forget the `\` before the `$` in the username.
 
 ```sh
-kubectl -n managed create secret docker-registry regcred --docker-server=harbor.androz2091.fr --docker-username="robot\$name" --docker-password="secret_token"
+kubectl -n <namespace> create secret docker-registry regcred --docker-server=harbor.androz2091.fr --docker-username="robot\$name" --docker-password="secret_token"
 ```
 
 ### Harbor garbage collection
