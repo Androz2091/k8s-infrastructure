@@ -24,37 +24,26 @@ flowchart LR
 
 This cluster hosts personal services as well as the tools of my freelance business. All applications run on the main worker node, while the control plane runs on a separate VPS. This allows the worker node to be replaced without rebuilding the cluster, while the control plane’s NVMe storage keeps etcd fast. The cost of this setup at OVH is roughly $60/month.
 
-Caddy receives all the web traffic and decides who reaches which apps:
+The firewall lets in only SSH and web traffic, then Caddy decides who reaches which site. Only qBittorrent's ports for torrent peers (30081 and 30082) skip both, because Kubernetes opens them itself.
 
 ```mermaid
 flowchart TB
-    me(["Me"])
-    claude(["claude.ai"])
-    everyone(["Everyone"])
+    internet(["Internet"])
 
-    %% the blank braille characters keep the title clear of the arrow
-    subgraph caddy["Caddy⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀"]
-        tinyauth["<b>tinyauth</b><br/>my login"]
-        mcp["<b>MCP</b><br/>Claude's IPs<br/>and a token"]
-        open["<b>Open</b>"]
-    end
+    fw["<b>Firewall</b>"]
+    caddy["<b>Caddy</b>"]
 
     admin["<b>Admin tools</b><br/>Argo CD, pgAdmin"]
-    private["<b>Private apps</b><br/>Paperless, Grafana…"]
-    monica["<b>Monica</b>"]
-    lunch["<b>Lunch Money</b>"]
-    immich["<b>Immich</b>"]
-    public["<b>Public apps</b><br/>websites, Plex, Umami…"]
-    db[("<b>PostgreSQL</b>")]
+    private["<b>Private apps</b><br/>Monica, Paperless, Grafana…"]
+    mcp["<b>MCP servers</b><br/>Monica, Lunch Money, Immich"]
+    public["<b>Public apps</b><br/>websites, Plex, Immich…"]
 
-    me -->|SSH tunnel| admin
-    me --> tinyauth --> private --> db
-    tinyauth --> monica --> db
-    claude --> mcp --> monica
-    mcp --> lunch
-    mcp --> immich
-    everyone --> open --> immich
-    open --> public --> db
+    internet --> fw
+    fw -->|only me: SSH| admin
+    fw -->|HTTPS| caddy
+    caddy -->|only me: tinyauth| private
+    caddy -->|only Claude: IPs + token| mcp
+    caddy -->|everyone| public
 ```
 
 ### 🦙 Acknowledgment
