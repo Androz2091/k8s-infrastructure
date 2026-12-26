@@ -23,11 +23,12 @@ spec:
           type: RuntimeDefault
       containers:
         - name: immich-mcp
-          # lets Claude search and see the photos, and move them to the trash. A small project: pinned by
-          # digest, and this version's code was read. Read the diff before a bump.
-          # Built from github.com/Androz2091/immich-mcp, which adds the trash to 0.5.0. Back to the image
-          # of miguelarios/immich-mcp once it has it (its PR #66)
-          image: ghcr.io/androz2091/immich-mcp:0.5.1-trash.1@sha256:3524f634bff64906895c07ff099976a449ce29001e20ff4d2257f04cc8d6e142
+          # lets Claude search and see the photos, look into videos, and move both to the trash. A small
+          # project: pinned by digest, and this version's code was read. Read the diff before a bump.
+          # Built from the branch live of github.com/Androz2091/immich-mcp, which adds the trash and the
+          # videos to 0.5.0. Back to the image of miguelarios/immich-mcp once it has both (the trash is
+          # its PR 66)
+          image: ghcr.io/androz2091/immich-mcp:0.5.1-video.2@sha256:e8df2233d6e212eadf883d5e1a215f16719f30095e51841e27f4af4e1bddbd5f
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -70,4 +71,5 @@ spec:
               drop: [ALL]
           resources:
             requests: { cpu: 25m, memory: 96Mi }
-            limits: { cpu: 500m, memory: 256Mi }
+            # for ffmpeg: three frames of 4K videos decoded at once took 550 MB in a trial
+            limits: { cpu: "3", memory: 1Gi }
