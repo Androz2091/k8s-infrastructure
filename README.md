@@ -76,6 +76,17 @@ k -n db cp <db>.dump <postgres pod>:/tmp/
 k -n db exec <postgres pod> -- pg_restore -U postgres --clean --if-exists -d <db> /tmp/<db>.dump   # replaces its content
 ```
 
+Immich has its own Postgres (`immich-db`), which this job doesn't see: Immich dumps it every night at 02:00 UTC into `backups/`, on its library volume. Before a major version, stop the server, take one more and check that it reads back (done for 4.0.1). There is no downgrade: going back means restoring it.
+
+```sh
+k -n home scale deploy/immich-server --replicas=0
+k -n home exec immich-db-0 -- pg_dump -Fc -U immich immich | k -n home exec -i backup-immich-mnt-lib-pod -- sh -c 'cat > /mnt/library/backups/before-<version>.dump'
+k -n home exec backup-immich-mnt-lib-pod -- cat /mnt/library/backups/before-<version>.dump | k -n home exec -i immich-db-0 -- pg_restore -f /dev/null   # silent when the dump is whole
+argocd app sync immich   # deploys the new version and starts the server again
+```
+
+When a release changes the search models, as 4.0 did, index the photos again: Administration > Job Queues > Smart Search > All.
+
 ### etcd snapshots
 
 etcd holds everything the cluster knows that isn't in git: hand-made Secrets, PV bindings, Longhorn's volume list. A [CronJob](./cluster-manifests/kube-system/etcd-snapshot/cronjob.yaml) on the VPS saves it every 6 hours and keeps 3 days of copies in `/var/lib/etcd-snapshots` (root only: a snapshot holds every Secret in clear). Once `etcd-snapshot-secrets` exists, it also encrypts each one with rclone crypt and uploads it to the OVH bucket `etcdsnapshots` (Toronto). Its image is kubeadm's etcd one: after a Kubernetes upgrade, set it to the new `sudo crictl ps --name '^etcd$' -o yaml | grep image:`.
@@ -451,7 +462,7 @@ systemd-inhibit --list | grep kubelet   # "shutdown … delay": the lock that ma
 ```
 
 After a restart of `ns561436` (2026-11-01: about 45 min until every app was back on the HDDs):
-- **The `backup-*-pod`s** are bare Pods and don't come back: `argocd app sync <app> --resource :Pod:<pod>` (filebrowser, immich, paperless).
+- **The `backup-*-pod`s** are bare Pods and don't come back: `argocd app sync <app> --resource :Pod:<pod>` (filebrowser, immich, paperless). One that answers `Input/output error` lost its volume when Longhorn attached it again: delete it, then run the same command.
 - **CoreDNS** moves to the VPS while `ns561436` is down. Until #130 is applied, it can't reach the API there and the whole cluster loses DNS: `kubectl cordon vps-ab240c42` before a reboot, `uncordon` after.
 - **Plex** once came back hung (no HTTP, even inside its pod): `kubectl -n sushiflix delete pod -l app=plex`.
 
