@@ -35,7 +35,7 @@ flowchart TB
     %% the blank braille characters keep the title clear of the arrow
     subgraph caddy["Caddy⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀"]
         tinyauth["<b>tinyauth</b><br/>my login"]
-        mcp["<b>MCP</b><br/>only for Claude"]
+        mcp["<b>MCP</b><br/>only Claude's IPs,<br/>with a token"]
         open["<b>Open</b>"]
     end
 
