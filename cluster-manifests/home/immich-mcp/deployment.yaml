@@ -23,9 +23,11 @@ spec:
           type: RuntimeDefault
       containers:
         - name: immich-mcp
-          # lets Claude search and see the photos, never change them. A small project: pinned by digest,
-          # and this version's code was read. Read the diff before a bump
-          image: ghcr.io/miguelarios/immich-mcp:0.5.0@sha256:fb3aa0921fd630316e5be5f30ccc63ab14d60b51cefcda8e4c8d4ea9157c1132
+          # lets Claude search and see the photos, and move them to the trash. A small project: pinned by
+          # digest, and this version's code was read. Read the diff before a bump.
+          # Built from github.com/Androz2091/immich-mcp, which adds the trash to 0.5.0. Back to the image
+          # of miguelarios/immich-mcp once it has it (its PR #66)
+          image: ghcr.io/androz2091/immich-mcp:0.5.1-trash.1@sha256:3524f634bff64906895c07ff099976a449ce29001e20ff4d2257f04cc8d6e142
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -43,6 +45,10 @@ spec:
             # no password form: Immich itself only signs in through tinyauth
             - name: IMMICH_MCP_PASSWORD_SIGN_IN
               value: "false"
+            # a key that holds asset.delete can trash photos and restore them; Claude's app asks once per
+            # batch. The server never deletes for good
+            - name: IMMICH_MCP_UPKEEP
+              value: "true"
             # "photos from June 15" means that day in this zone. For photos taken in France it runs from
             # 9:00 to 9:00 the next day; France's zone would cut San Francisco days at 15:00
             - name: TZ

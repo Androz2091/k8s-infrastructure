@@ -221,7 +221,7 @@ stringData:
 
 A new `MCP_AUTH_TOKEN` disconnects every Claude at once.
 
-Immich, read-only, set up once: a DNS record, the Secret `immich-mcp-secrets` in `home`, [sealed](#sealed-secrets) (only `IMMICH_MCP_SECRET`, from `openssl rand -base64 48`), then `https://immich-mcp.androz2091.fr/mcp` as a custom connector on claude.ai. On the page that opens, paste an Immich API key (Account Settings > API Keys) with only `asset.read`, `asset.view`, `asset.statistics`, `album.read`, `person.read` and `tag.read`: the server refuses a key that can do more. The key is stored nowhere here: Claude's token carries it, encrypted, for a year at most. To disconnect Claude, delete the key in Immich.
+Immich, set up once: a DNS record, the Secret `immich-mcp-secrets` in `home`, [sealed](#sealed-secrets) (only `IMMICH_MCP_SECRET`, from `openssl rand -base64 48`), then `https://immich-mcp.androz2091.fr/mcp` as a custom connector on claude.ai. On the page that opens, paste an Immich API key (Account Settings > API Keys) with only `asset.read`, `asset.view`, `asset.statistics`, `album.read`, `person.read` and `tag.read`, plus `asset.delete` to let Claude move photos to the trash (it asks once per batch, and never deletes for good): the server refuses a key that can do more. The key is stored nowhere here: Claude's token carries it, encrypted, for a year at most. To disconnect Claude, delete the key in Immich.
 
 ### Enter a pod
 
