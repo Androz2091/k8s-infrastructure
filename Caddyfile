@@ -77,17 +77,6 @@ goodcompany.androz2091.fr {
     redir https://app.good-company.app{uri} permanent
 }
 
-superwaymo.androz2091.fr {
-    import tinyauth_auth
-    # /api/* → the node API (flush_interval -1 keeps the area-scan NDJSON stream live);
-    # everything else → the static React/Radix UI. SuperWaymo has no auth of its own —
-    # tinyauth is the only gate.
-    reverse_proxy /api/* http://superwaymo-api.home.svc.cluster.local:80 {
-        flush_interval -1
-    }
-    reverse_proxy http://superwaymo-ui.home.svc.cluster.local:80
-}
-
 qbt.androz2091.fr {
     # tinyauth is the only login: qBittorrent skips its own for requests from Caddy
     # (cluster-manifests/sushiflix/qbittorrent/configmap.yaml). Removing this line opens the WebUI.
