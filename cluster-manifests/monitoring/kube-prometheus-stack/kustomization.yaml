@@ -78,6 +78,9 @@ helmCharts:
           KubeCPUOvercommit: true
           # replaced by the copy in additionalPrometheusRulesMap (node-disk), without md devices
           NodeDiskIOSaturation: true
+      kube-state-metrics:
+        # its default list lets it read every Secret in the cluster, for metrics nothing here uses (#72)
+        collectorsExclude: [secrets]
       grafana:
         admin:
           # sealed in sealed-secrets.yaml: the chart's own Secret holds its public default password (#81)
