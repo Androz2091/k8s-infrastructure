@@ -1,7 +1,7 @@
 # Values : https://github.com/argoproj/argo-helm/blob/main/charts/argo-cd/values.yaml
 
 # Chart 10.20.4 = Argo CD v3.6.4, its own image (no tag pin: the chart follows the latest minor).
-# Since chart 10 it also writes Argo CD's NetworkPolicies; Flannel doesn't enforce them.
+# Since chart 10 it also writes Argo CD's NetworkPolicies, enforced by kube-network-policies (README).
 
 ## Argo Configs
 configs:

@@ -1,0 +1,16 @@
+# it logs in whoever the Remote-User header names: only Caddy may send it
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: filebrowser
+  labels:
+    app: filebrowser
+spec:
+  podSelector:
+    matchLabels:
+      app: filebrowser
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - ipBlock:
+            cidr: 54.39.102.76/32 # Caddy, on ns561436
