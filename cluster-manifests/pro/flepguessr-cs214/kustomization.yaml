@@ -6,8 +6,10 @@ helmCharts:
     valuesFile: ../../../charts/onechart-common-values.yaml
     valuesInline:
       image:
-        repository: androz2091/flepguessr-cs214
-        tag: v0.0.5
+        repository: harbor.androz2091.fr/flepguessr/app
+        tag: 91ff266a
+      imagePullSecrets:
+      - flepguessr-regcred
       ports:
       - svcPort: 80
         name: http
@@ -21,6 +23,9 @@ helmCharts:
           memory: "600Mi"
 
 namespace: pro
+
+resources:
+  - regcred-sealed.yaml
 
 patches: []
 

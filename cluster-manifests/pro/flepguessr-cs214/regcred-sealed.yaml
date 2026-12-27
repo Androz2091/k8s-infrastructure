@@ -1,0 +1,18 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  annotations:
+    sealedsecrets.bitnami.com/namespace-wide: "true"
+  name: flepguessr-regcred
+  namespace: pro
+spec:
+  encryptedData:
+    .dockerconfigjson: AgBpTkIuMahh444F1Z1Vv2yfYvIbNnxwqR2pd4HWNaV4KYb3SDw4W3Khxfjo+TxN9Zf8mDHwrboaDybTg+dEwsxVJ8gNPKgw+BGKxee3cjVFhRjZvoQekDHzfYxZCNr+8vhifNIfdq+7nOCa0VjWHSrbVJKQPwyKHEoXo4hIjK3nNZhH/uy9mTB4eum/CdzXUXym1C/lIrDjNqkBpKHak+dRwNIYbUDAsRT7zApl3EFD6mKKZKfBs1Ck4xfSJNX5MR1Y0yhSh7i5PVKomeXyKZFVV19/VOetEBMoKWyhU3+OaCvgJFagh7o7Ow+2//oJxqCq4I13vOiwJg72YgkY9iO13HLM/u3238tVYI4Zy3l8qCEtJRYiS7rcYbKJuzGiiLTwRnFER4MShqeTKKkeiaVGJ+78Ont1eINQd9oUwSn0e9MFWYbH0C1ad3mVsQWBjfUTmBdXQiYBvQc+7Whss2nq5+TtULOI1e3C1ljX5OrAlH/3nYtuXR02gFvq7CO762/LwKD384fLZfCHDDQ92IIBIiH3QgjP6V3QKOF94cFhArM45eexnciggtpgVj7J8ymF54bwTCku8DGSkW4RqSjdjs9NE6F4Ks9Z3AS/Otx/tMd4S/ElEwJoGW4w/jFSbvPYDVPcisdBwty5wX2E+TKha6AuMlLIRZekeIpf4EFJTFC6pbX/s1xudMH56wZVi9gfbgViObaxGg5zcXc78pMKxLOImY5ryFS+eTu+nZ5g/I63hh5G+aKW88jmPewKoyArsPgoT9dECDT3GZjYwrNEltq2c1NiFADv5lFnm0bXuUWgmkKJdY3DhTMY7l5sEAKf2Vhg/FUXyplz2GaPLrgxJFMqOfA4OBMFtLF37K9NnNoBGImrEVtCY1iWgzUa22NwaS6A76dkcJDslxwjsVAuHYDSM9ukPx4y/q38GpfiyL9niPJ355oUkgnAXJhUJivV9Hv9SSQ664RRhGU=
+  template:
+    metadata:
+      annotations:
+        sealedsecrets.bitnami.com/namespace-wide: "true"
+      name: flepguessr-regcred
+      namespace: pro
+    type: kubernetes.io/dockerconfigjson
