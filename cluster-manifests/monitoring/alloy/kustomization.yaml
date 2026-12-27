@@ -134,3 +134,17 @@ helmCharts:
         enabled: true
 
 namespace: monitoring
+
+# Alloy only needs the list of pods: it reads their logs from the host's files. The chart's
+# default rules also let it read every Secret in the cluster
+patches:
+  - target:
+      kind: ClusterRole
+      name: alloy
+    patch: |-
+      - op: replace
+        path: /rules
+        value:
+          - apiGroups: [""]
+            resources: ["pods"]
+            verbs: ["get", "list", "watch"]
