@@ -5,7 +5,7 @@
   vars:
     # one minor at a time (README > Upgrade Kubernetes); CRI-O follows Kubernetes' minor
     kubernetes_repo: v1.37
-    kubernetes_version: 1.37.3-1.1
+    kubernetes_version: 1.37.4-1.1
     crio_repo: v1.37
     crio_version: 1.37.5-1.1
     # the PauseVersion of this kubeadm minor (kubeadm's preflight warns when CRI-O's differs)

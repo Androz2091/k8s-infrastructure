@@ -489,9 +489,9 @@ sudo kubeadm upgrade node phase kubelet-config && sudo systemctl restart kubelet
 systemd-inhibit --list | grep kubelet   # "shutdown … delay": the lock that makes a reboot wait for the pods
 ```
 
-After a restart of `ns561436` (2026-11-01: about 45 min until every app was back on the HDDs):
+After a restart of `ns561436` (every site back after 17 min on 2026-12-27, about 45 min on 2026-11-01; Invoice Ninja comes last, because it runs `chown -R` on the HDDs at each start):
 - **The `backup-*-pod`s** are bare Pods and don't come back: `argocd app sync <app> --resource :Pod:<pod>` (filebrowser, immich, paperless). One that answers `Input/output error` lost its volume when Longhorn attached it again: delete it, then run the same command.
-- **CoreDNS** moves to the VPS while `ns561436` is down. Until #130 is applied, it can't reach the API there and the whole cluster loses DNS: `kubectl cordon vps-ab240c42` before a reboot, `uncordon` after.
+- **CoreDNS** moves to the VPS while `ns561436` is down. Both pods then stay there: delete one (`kubectl -n kube-system delete pod <pod>`) and it comes back on `ns561436`.
 - **Plex** once came back hung (no HTTP, even inside its pod): `kubectl -n sushiflix delete pod -l app=plex`.
 
 ### Replace a failed disk
@@ -529,7 +529,7 @@ What the playbook doesn't do:
 One minor version per hop (kubeadm can't skip one), control plane first. Set the playbook's `vars:` to the next minor (CRI-O follows Kubernetes' minor; `pause_image` is the kubeadm minor's) and `kubernetesVersion` in `kubeadm/cluster-config.yaml`, then:
 
 ```sh
-ansible-playbook -i ansible/inventory.ini ansible/bootstrap.yaml --tags repos --diff   # the new apt repositories only
+ansible-playbook -i ansible/inventory.ini ansible/bootstrap.yaml --tags repos --diff   # the apt repositories and their signing keys only (Kubernetes' key expires on 2029-02-22)
 # VPS: kubeadm first, then the control plane (1-3 min without API). Cordoned meanwhile, so the CoreDNS
 # that kubeadm re-applies stays on ns561436 (its pods can't reach the API from the VPS before #130)
 kubectl cordon vps-ab240c42
@@ -550,6 +550,8 @@ Restarting CRI-O and kubelet on the same version leaves the running containers a
 The containers get a normal stop (Postgres shut down cleanly on 2026-11-01), and the apps take 20 to 40 minutes to come back: every volume reattaches on the HDDs, Harbor comes back last, and the apps that pull from it wait in crash-loop backoff. So on `ns561436`, install CRI-O in a quiet hour. Then `kubectl uncordon vps-ab240c42`.
 
 Before cordoning, take an etcd snapshot (`kubectl -n kube-system create job --from=cronjob/etcd-snapshot etcd-snapshot-before-<version>`): the job runs on the VPS, so it stays Pending while the VPS is cordoned. After each hop, the etcd-snapshot CronJob takes kubeadm's new etcd image, and the bare `backup-*-pod`s come back with `argocd app sync <app> --resource :Pod:<pod>`.
+
+A patch release (1.37.3 → 1.37.4 on 2026-12-27) only changes kubeadm, kubelet and kubectl: leave CRI-O alone and no app restarts.
 
 On 2026-12-03 (1.35 → 1.36 → 1.37, etcd 3.6 → 3.7), the worker's apps were back about 10 and 6 minutes after the CRI-O switch. Jellyfin 12 refuses to start with less than 2 GiB free in `/config/data` (#228), which only shows at a restart.
 
