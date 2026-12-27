@@ -30,6 +30,10 @@ spec:
               value: "1000"
             - name: TZ
               value: "Europe/Paris"
+            # tinyauth is the only login (#104). Without this, Tautulli 2.19+ refuses to run without a
+            # password of its own: it creates one, or only answers the local network
+            - name: TAUTULLI_ALLOW_PUBLIC_NO_PASSWORD
+              value: "1"
 
           ports:
             - containerPort: 8181
