@@ -28,7 +28,7 @@ spec:
           # Built from the branch live of github.com/Androz2091/immich-mcp, which adds the trash and the
           # videos to 0.5.0. Back to the image of miguelarios/immich-mcp once it has both (the trash is
           # its PR 66)
-          image: ghcr.io/androz2091/immich-mcp:0.5.1-video.2@sha256:e8df2233d6e212eadf883d5e1a215f16719f30095e51841e27f4af4e1bddbd5f
+          image: ghcr.io/androz2091/immich-mcp:0.5.1-video.3@sha256:9c4b98de02a62e002af6df7d6ec7ca229dd8a50d41f5bb8926a88bd818bda483
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
