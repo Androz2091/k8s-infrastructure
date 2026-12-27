@@ -1,0 +1,22 @@
+# tinyauth is its only login: in the cluster, only Caddy, Radarr and Sonarr may open it
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: sabnzbd
+  labels:
+    app: sabnzbd
+spec:
+  podSelector:
+    matchLabels:
+      app: sabnzbd
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - ipBlock:
+            cidr: 54.39.102.76/32 # Caddy, on ns561436
+        - podSelector:
+            matchLabels:
+              app: radarr
+        - podSelector:
+            matchLabels:
+              app: sonarr

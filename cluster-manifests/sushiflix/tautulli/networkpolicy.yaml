@@ -1,0 +1,16 @@
+# tinyauth is its only login: in the cluster, only Caddy may open it
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: tautulli
+  labels:
+    app: tautulli
+spec:
+  podSelector:
+    matchLabels:
+      app: tautulli
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - ipBlock:
+            cidr: 54.39.102.76/32 # Caddy, on ns561436

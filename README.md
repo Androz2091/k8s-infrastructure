@@ -334,6 +334,36 @@ kubectl -n kube-flannel delete ds kube-flannel-ds --cascade=orphan
 kubectl apply -f kube-flannel.yml
 ```
 
+### Enforce NetworkPolicies
+
+Flannel carries the traffic but ignores NetworkPolicies. [kube-network-policies](https://github.com/kubernetes-sigs/kube-network-policies) (here v1.2.0) enforces them on each node:
+
+```sh
+curl -sL https://raw.githubusercontent.com/kubernetes-sigs/kube-network-policies/a666eff73bb31b6957c18595f00670d38694394e/install.yaml |
+  sed 's/^        - --v=2$/&\n        - --fail-open=false/' > kube-network-policies.yml
+kubectl apply -f kube-network-policies.yml
+```
+
+`--fail-open=false`: by default, a pod that opens thousands of connections at once gets some of them through. In return, if the controller crashes, the pods that have a policy refuse new connections until it restarts. Open connections, the volumes and the other pods carry on.
+
+A pod without a policy stays open to the whole cluster, so an app whose only login is tinyauth needs one ([Radarr's](./cluster-manifests/sushiflix/radarr/networkpolicy.yaml)). It then only accepts what the policy lists:
+
+- **Caddy** comes from the node's public IP (`54.39.102.76/32`), not from a pod: without it in the policy, the site goes down.
+- **root on the node** always gets in (health checks, the volumes' iSCSI), and so does `kubectl port-forward`.
+
+What it refused, with the pod that tried:
+
+```sh
+kubectl -n kube-system logs -l app=kube-network-policies --tail=-1 | grep 'verdict="deny"'
+```
+
+To remove it:
+
+```sh
+kubectl delete -f kube-network-policies.yml
+nft delete table inet kube-network-policies   # on each node, only if it was crashing: otherwise it cleans up by itself
+```
+
 ### Install Caddy
 
 Caddy takes the public traffic on `ns561436` and proxies each site to its Service (`*.svc.cluster.local`, resolved by CoreDNS through the host's DNS). Its apt repository, once:
@@ -389,7 +419,10 @@ apt-get install open-iscsi -y
 helm repo add longhorn https://charts.longhorn.io
 helm repo update
 helm install longhorn longhorn/longhorn --namespace longhorn-system --create-namespace --version 1.13.1 --set persistence.defaultClassReplicaCount=1
+kubectl apply -f storage/longhorn-network-policies.yaml
 ```
+
+The chart's NetworkPolicies only let Longhorn's own pods in. The ones in `storage/` add Prometheus and the node, and close the UI, which gives the whole API without a login: any pod could delete the volumes and their backups.
 
 `defaultClassReplicaCount=1`: one node, so one copy per volume (the chart default is 3). Upgrades go one minor at a time (Longhorn refuses to skip one, and there is no downgrade; `--reuse-values` would keep the old images), then every volume moves to the new engine, since the next minor only live-upgrades engines of the previous one (#96):
 
