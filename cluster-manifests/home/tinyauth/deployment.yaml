@@ -32,6 +32,9 @@ spec:
               value: "https://auth.androz2091.fr"
             - name: TINYAUTH_DATABASE_PATH
               value: "/data/tinyauth.db"
+            # a login lasts 7 days (in seconds, default 1 day), and so do the tokens given to the OIDC apps below
+            - name: TINYAUTH_AUTH_SESSIONEXPIRY
+              value: "604800"
             # tinyauth is also the OIDC provider of the apps below (#104): their client IDs and secrets
             # are in tinyauth-oidc, the signing keys on the volume (created on first start)
             - name: TINYAUTH_OIDC_PRIVATEKEYPATH
