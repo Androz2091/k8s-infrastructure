@@ -268,6 +268,24 @@ Append it (comma-separated) to `TIMETAGGER_CREDENTIALS` in `cluster-manifests/ho
 kubectl -n home rollout restart deploy/timetagger
 ```
 
+### Sign-in (tinyauth)
+
+One account for all the apps: a password, then a one-time code. Both are in `TINYAUTH_AUTH_USERS`, as `user:hash:secret` (without the third part, no code is asked). A login lasts 7 days.
+
+New phone: read the current entry, give its first two parts to tinyauth's own tool, scan the QR code, and keep the new entry it prints.
+
+```sh
+kubectl -n home get secret tinyauth-secrets -o jsonpath='{.data.TINYAUTH_AUTH_USERS}' | base64 -d
+docker run --rm --log-driver none ghcr.io/tinyauthapp/tinyauth:v5.2.0 totp generate --user '<user>:<hash>'
+```
+
+[Seal it](#sealed-secrets) in `cluster-manifests/home/tinyauth/sealed-secrets.yaml`, merge, then:
+
+```sh
+argocd app sync tinyauth
+kubectl -n home rollout restart deploy/tinyauth   # env vars are only read at startup
+```
+
 ### Setup Sushiflix
 
 The Plex server has to be accessed locally to be claimed. Use port forwarding to access it first. Then we need to specify the custom domain name in the server network settings (advanced), and specify `plex.androz2091.fr`. Otherwise it will try to load data from `server-ip:32400` or even `cluster-ip:32400` which is not securely accessible.
