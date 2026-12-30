@@ -7,7 +7,7 @@ This repository contains the infrastructure configuration for my Kubernetes clus
 ### Hardware
 
 ```mermaid
-flowchart TB
+flowchart LR
     Internet(["Internet"])
 
     subgraph BHS["Beauharnois, Canada"]
@@ -27,6 +27,10 @@ flowchart TB
     DED <-->|WireGuard tunnel| VPS
     DED -->|nightly| S3
     DED -->|nightly| B2
+
+    %% empty: keeps GitHub's zoom buttons off Backblaze
+    B2 ~~~ space[" "]
+    style space fill:none,stroke:none
 ```
 
 This cluster hosts personal services as well as the tools of my freelance business. All applications run on the main worker node, while the control plane runs on a separate VPS. This allows the worker node to be replaced without rebuilding the cluster, while the control plane’s NVMe storage keeps etcd fast. The cost of this setup is roughly $60/month at OVH, and less than $10 at Backblaze.
