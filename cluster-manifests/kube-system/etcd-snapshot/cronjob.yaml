@@ -123,31 +123,19 @@ spec:
             - name: upload
               image: rclone/rclone:1.76.0
               env:
-                - name: RCLONE_CONFIG_OVH_TYPE
-                  value: s3
-                - name: RCLONE_CONFIG_OVH_PROVIDER
-                  value: Other
-                - name: RCLONE_CONFIG_OVH_ENDPOINT
-                  value: https://s3.ca-east-tor.io.cloud.ovh.net
-                - name: RCLONE_CONFIG_OVH_REGION
-                  value: ca-east-tor
-                - name: RCLONE_CONFIG_ETCD_TYPE
+                - name: RCLONE_CONFIG_B2_TYPE
+                  value: b2
+                - name: RCLONE_CONFIG_OFFSITE_TYPE
                   value: crypt
-                - name: RCLONE_CONFIG_ETCD_REMOTE
-                  value: ovh:etcdsnapshots
+                - name: RCLONE_CONFIG_OFFSITE_REMOTE
+                  value: b2:androz2091-cluster-backups
               envFrom:
-                # optional: the local copies start without it, the offsite one once it exists (#54)
+                # optional: without it the upload fails, but the local copy above is still made
                 - secretRef:
-                    name: etcd-snapshot-secrets
+                    name: offsite-copy-secrets
                     optional: true
-              command: ["/bin/sh", "-ec"]
-              args:
-                # encrypted before it leaves. The key can only write (same flags as the pg_dump upload,
-                # README > Postgres backups)
-                - |
-                  [ -n "${RCLONE_CONFIG_ETCD_PASSWORD:-}" ] || { echo "no etcd-snapshot-secrets: offsite copy skipped (#54)"; exit 0; }
-                  now=$(date -u +%Y-%m-%dT%H%MZ)
-                  rclone copyto /snapshot/etcd.db "etcd:${now%%T*}/etcd-$now.db" --no-check-dest --s3-no-check-bucket --s3-no-head --s3-no-head-object
+              # always the same name: Backblaze keeps the versions it replaces for 90 days
+              args: ["copyto", "/snapshot/etcd.db", "offsite:etcd/etcd.db"]
               volumeMounts:
                 - name: snapshot
                   mountPath: /snapshot

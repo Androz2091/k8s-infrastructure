@@ -4,7 +4,7 @@ metadata:
   name: offsite-daily-data-config
   namespace: longhorn-system
 spec:
-  cron: "0 3 * * *" # every day at 3am, send data to S3 bucket
+  cron: "0 2 * * *" # every day at 2am, send data to S3 bucket
   task: "backup"
   groups:
   - default
@@ -17,7 +17,7 @@ metadata:
   name: snapshot-classic-data-config
   namespace: longhorn-system
 spec:
-  cron: "0,30 * * * *" # every 30 minutes, take a snapshot
+  cron: "15,45 * * * *" # every 30 minutes, take a snapshot
   task: "snapshot"
   groups:
   - default
