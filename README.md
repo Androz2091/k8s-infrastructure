@@ -61,7 +61,7 @@ One namespace per kind of app, one ArgoCD app per folder of `cluster-manifests/<
 | Namespace | What runs there |
 |---|---|
 | `pro` | my freelance work: androz2091.fr, Invoice Ninja, Umami, Haste, Diswho, slash-commands-gui, flepguessr, AndrozDev bot |
-| `home` | personal: Vaultwarden, Immich, Paperless, FileBrowser, AirTrail, Bonds, Monica, Mealie, Shlink, TimeTagger, PDFDing, changedetection, Lunch Money MCP, Immich MCP, tinyauth |
+| `home` | personal: Vaultwarden, Immich, Paperless, FileBrowser, AirTrail, Bonds, Monica, Mealie, Shlink, TimeTagger, PDFDing, changedetection, Lunch Money MCP, Immich MCP, Paperless MCP, tinyauth |
 | `sushiflix` | media: Plex, Jellyfin, Radarr, Sonarr, qBittorrent, SABnzbd, Tautulli, Overseerr, h5ai |
 | `db` | the shared PostgreSQL, pgAdmin |
 | `workflows` | Harbor (the private image registry) |
@@ -208,7 +208,7 @@ Cluster-admin and DB-direct services that stay off the public internet. Port-for
 
 ### Claude connectors (MCP)
 
-claude.ai, on the phone too, can use three servers of this cluster: Monica (its own `/mcp`), [Lunch Money](./cluster-manifests/home/lunchmoney-mcp/deployment.yaml) and [Immich](./cluster-manifests/home/immich-mcp/deployment.yaml). Caddy opens these routes to Claude's addresses only (`from_claude` in the [`Caddyfile`](./Caddyfile)), and each server also wants a token, granted once on a page behind tinyauth. claude.ai remembers a server's tools for hours: after an update that adds some, open the connector on claude.ai, then the three-dot menu > Refresh tools list.
+claude.ai, on the phone too, can use four servers of this cluster: Monica (its own `/mcp`), [Lunch Money](./cluster-manifests/home/lunchmoney-mcp/deployment.yaml), [Immich](./cluster-manifests/home/immich-mcp/deployment.yaml) and [Paperless](./cluster-manifests/home/paperless-mcp/deployment.yaml). Caddy opens these routes to Claude's addresses only (`from_claude` in the [`Caddyfile`](./Caddyfile)), and each server also wants a token, granted once on a page behind tinyauth. claude.ai remembers a server's tools for hours: after an update that adds some, open the connector on claude.ai, then the three-dot menu > Refresh tools list.
 
 Lunch Money, set up once: a DNS record, the Secret `lunchmoney-mcp-secrets` in `home`, [sealed](#sealed-secrets), then `https://lunchmoney-mcp.androz2091.fr/mcp` as a custom connector on claude.ai. On the page that opens, type `MCP_LIMITED_TOKEN`: Claude can then read everything and sort it (categories, tags, notes, splits, budgets), but not change an amount, a date or an account, nor delete a transaction.
 
@@ -222,6 +222,8 @@ stringData:
 A new `MCP_AUTH_TOKEN` disconnects every Claude at once.
 
 Immich, set up once: a DNS record, the Secret `immich-mcp-secrets` in `home`, [sealed](#sealed-secrets) (only `IMMICH_MCP_SECRET`, from `openssl rand -base64 48`), then `https://immich-mcp.androz2091.fr/mcp` as a custom connector on claude.ai. On the page that opens, paste an Immich API key (Account Settings > API Keys) with only `asset.read`, `asset.view`, `asset.statistics`, `album.read`, `person.read` and `tag.read`, plus `asset.delete` to let Claude move photos to the trash, and `album.create`, `album.update`, `albumAsset.create` and `albumAsset.delete` to let it make, rename and fill albums, and take photos out. It asks first, once per batch, to take photos away or to change an album other people see. It never deletes a photo for good, but one taken out of a shared album loses the comments and likes it got there. The server refuses a key that can do more. The key is stored nowhere here: Claude's token carries it, encrypted, for a year at most. To disconnect Claude, delete the key in Immich.
+
+Paperless, set up once: a DNS record, the Secret `paperless-mcp-secrets` in `home`, [sealed](#sealed-secrets) (only `MCP_OAUTH_STATE_KEY`, from `openssl rand -base64 48`), then `https://paperless-mcp.androz2091.fr/mcp` as a custom connector on claude.ai. The page that opens signs in through tinyauth, as Paperless does. Claude can then read what that account sees, and change nothing (`PAPERLESS_READ_ONLY`). It asks to sign in again after 30 days. To disconnect every Claude at once, change `MCP_OAUTH_STATE_KEY`.
 
 ### Enter a pod
 

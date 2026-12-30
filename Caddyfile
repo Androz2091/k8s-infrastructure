@@ -220,6 +220,26 @@ immich-mcp.androz2091.fr {
     }
 }
 
+paperless-mcp.androz2091.fr {
+    # only for Claude's connector, like Lunch Money's
+    @claude {
+        import from_claude
+        path /mcp /register /token /.well-known/oauth-*
+    }
+    handle @claude {
+        reverse_proxy http://paperless-mcp.home.svc.cluster.local:80
+    }
+    # the pages that grant the token: tinyauth, then again as Paperless's sign-in
+    @consent path /authorize /oauth/consent /oauth/callback
+    handle @consent {
+        import tinyauth_auth
+        reverse_proxy http://paperless-mcp.home.svc.cluster.local:80
+    }
+    handle {
+        respond 404
+    }
+}
+
 prometheus-grafana.androz2091.fr {
     import tinyauth_auth
     reverse_proxy http://kube-prometheus-stack-grafana.monitoring.svc.cluster.local:80

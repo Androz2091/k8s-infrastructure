@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: paperless-mcp
+  namespace: home
+  labels:
+    app: paperless-mcp
+spec:
+  type: ClusterIP
+  selector:
+    app: paperless-mcp
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      protocol: TCP

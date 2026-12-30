@@ -1,0 +1,13 @@
+# Claude's sign-ins, encrypted: without it, every restart would disconnect Claude
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: paperless-mcp
+  namespace: home
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: longhorn
+  resources:
+    requests:
+      storage: 100Mi

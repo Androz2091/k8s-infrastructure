@@ -1,0 +1,99 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: paperless-mcp
+  namespace: home
+  labels:
+    app: paperless-mcp
+spec:
+  replicas: 1
+  # the volume can only be mounted once
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: paperless-mcp
+  template:
+    metadata:
+      labels:
+        app: paperless-mcp
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: paperless-mcp
+          # lets Claude search and read the documents in Paperless (github.com/OrellBuehler/paperless-mcp).
+          # A small project: pinned by digest, and this version's sign-in and web code was read. Read the
+          # diff before a bump
+          image: ghcr.io/orellbuehler/paperless-mcp:1.10.5@sha256:756954c833a24f0c5a5bf738af5bb42411ea7eb4dbc097861fb0c10778a8e832
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 3001
+              protocol: TCP
+          env:
+            - name: PAPERLESS_URL
+              value: http://paperless
+            # required, but only the semantic search uses it, and that is off: Claude's calls carry the
+            # rights of the account that signed in
+            - name: PAPERLESS_TOKEN
+              value: unused
+            # Claude can only read: the tools that change something are not even there. Users, mail
+            # accounts, share links, settings and logs are left out too
+            - name: PAPERLESS_READ_ONLY
+              value: "true"
+            - name: PAPERLESS_TOOLSETS
+              value: core,documents,helpers
+            - name: MCP_ALLOWED_HOSTS
+              value: paperless-mcp.androz2091.fr
+            # the sign-in: tinyauth, as Paperless's own client (Paperless refuses the tokens of another)
+            - name: MCP_PUBLIC_URL
+              value: https://paperless-mcp.androz2091.fr
+            - name: MCP_OAUTH_ISSUER
+              value: https://auth.androz2091.fr
+            - name: MCP_OAUTH_PAPERLESS_PROVIDER
+              value: tinyauth
+            - name: MCP_OAUTH_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: tinyauth-oidc
+                  key: TINYAUTH_OIDC_CLIENTS_PAPERLESS_CLIENTID
+            - name: MCP_OAUTH_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: tinyauth-oidc
+                  key: TINYAUTH_OIDC_CLIENTS_PAPERLESS_CLIENTSECRET
+            # encrypts the sign-ins kept on the volume
+            - name: MCP_OAUTH_STATE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: paperless-mcp-secrets
+                  key: MCP_OAUTH_STATE_KEY
+          readinessProbe:
+            tcpSocket: { port: http }
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket: { port: http }
+            initialDelaySeconds: 10
+            periodSeconds: 30
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests: { cpu: 10m, memory: 32Mi }
+            limits: { cpu: "1", memory: 512Mi }
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: paperless-mcp
