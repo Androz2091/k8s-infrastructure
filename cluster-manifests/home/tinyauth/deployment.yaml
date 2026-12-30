@@ -48,7 +48,7 @@ spec:
             - name: TINYAUTH_OIDC_CLIENTS_PAPERLESS_NAME
               value: Paperless
             - name: TINYAUTH_OIDC_CLIENTS_PAPERLESS_TRUSTEDREDIRECTURIS
-              value: https://documents.androz2091.fr/accounts/oidc/tinyauth/login/callback/
+              value: https://documents.androz2091.fr/accounts/oidc/tinyauth/login/callback/,https://paperless-mcp.androz2091.fr/oauth/callback
             - name: TINYAUTH_OIDC_CLIENTS_IMMICH_NAME
               value: Immich
             - name: TINYAUTH_OIDC_CLIENTS_IMMICH_TRUSTEDREDIRECTURIS

@@ -33,6 +33,9 @@ spec:
               value: "/consume"
             - name: "PAPERLESS_URL"
               value: "https://documents.androz2091.fr"
+            # the name paperless-mcp calls it by, on top of PAPERLESS_URL's
+            - name: PAPERLESS_ALLOWED_HOSTS
+              value: paperless
             # EST itself is gone from the image's tzdata (Debian moved it to tzdata-legacy) and
             # Django refuses to start: same fixed UTC-5, without DST (POSIX sign: GMT+5 is UTC-5)
             - name: PAPERLESS_TIME_ZONE
