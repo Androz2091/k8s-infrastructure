@@ -7,7 +7,7 @@ This repository contains the infrastructure configuration for my Kubernetes clus
 ### Hardware
 
 ```mermaid
-flowchart LR
+flowchart TB
     Internet(["Internet"])
 
     subgraph BHS["Beauharnois, Canada"]
