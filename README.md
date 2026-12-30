@@ -26,7 +26,7 @@ flowchart LR
     Internet -->|HTTPS| DED
     DED <-->|WireGuard tunnel| VPS
     DED -->|nightly| S3
-    S3 -->|nightly| B2
+    DED -->|nightly| B2
 ```
 
 This cluster hosts personal services as well as the tools of my freelance business. All applications run on the main worker node, while the control plane runs on a separate VPS. This allows the worker node to be replaced without rebuilding the cluster, while the control plane’s NVMe storage keeps etcd fast. The cost of this setup is roughly $60/month at OVH, and less than $10 at Backblaze.
