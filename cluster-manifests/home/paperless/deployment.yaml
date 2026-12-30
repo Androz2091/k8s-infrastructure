@@ -48,6 +48,13 @@ spec:
               value: "true"
             - name: PAPERLESS_PORT
               value: "8000"
+            # Office files and mails (tika.yaml, gotenberg.yaml)
+            - name: PAPERLESS_TIKA_ENABLED
+              value: "true"
+            - name: PAPERLESS_TIKA_ENDPOINT
+              value: http://paperless-tika:9998
+            - name: PAPERLESS_TIKA_GOTENBERG_ENDPOINT
+              value: http://paperless-gotenberg:3000
             # log in through tinyauth (#104): the provider (with its secret) is in paperless-oidc
             - name: PAPERLESS_APPS
               value: allauth.socialaccount.providers.openid_connect

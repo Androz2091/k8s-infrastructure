@@ -1,0 +1,19 @@
+# neither has a login, and both open whatever they are given: only Paperless may call them
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: paperless-converters
+  labels:
+    app: paperless
+spec:
+  podSelector:
+    matchExpressions:
+      - key: app
+        operator: In
+        values: [paperless-tika, paperless-gotenberg]
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: paperless
