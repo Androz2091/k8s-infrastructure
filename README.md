@@ -39,7 +39,7 @@ flowchart TB
 
     admin["<b>Admin tools</b><br/>Argo CD, pgAdmin"]
     private["<b>Private apps</b><br/>Monica, Paperless, Grafana…"]
-    mcp["<b>MCP servers</b><br/>Monica, Lunch Money, Immich"]
+    mcp["<b>MCP servers</b><br/>Monica, Lunch Money,<br/>Immich, Paperless"]
     public["<b>Public apps</b><br/>websites, Plex, Immich…"]
 
     internet --> fw
