@@ -29,7 +29,7 @@ flowchart LR
     DED -->|nightly| B2
 
     %% empty: keeps GitHub's zoom buttons off Backblaze
-    B2 ~~~ space[" "]
+    B2 ~~~ space["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
     style space fill:none,stroke:none
 ```
 
