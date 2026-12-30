@@ -44,8 +44,8 @@ spec:
                     name: offsite-copy-secrets
               args:
                 - sync
-                - ovh:longhornbackups
-                - offsite:longhorn
+                - ovh:longhornbackups/backupstore
+                - offsite:longhorn/backupstore
                 - --fast-list # one listing instead of one per folder: Longhorn makes tens of thousands
                 - --use-server-modtime # the time in the listing, without one more request per file
                 - --transfers=16
