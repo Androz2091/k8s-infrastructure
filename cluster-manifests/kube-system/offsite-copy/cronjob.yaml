@@ -1,0 +1,63 @@
+# Setup and restore: README > Offsite copy.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: offsite-copy
+  namespace: kube-system
+spec:
+  schedule: "0 8 * * *" # after the Longhorn backups: they start at 02:00 and can last until 06:00
+  timeZone: Etc/UTC
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 3600
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 82800
+      template:
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          containers:
+            - name: copy
+              image: rclone/rclone:1.76.0
+              env:
+                - name: RCLONE_CONFIG_OVH_TYPE
+                  value: s3
+                - name: RCLONE_CONFIG_OVH_PROVIDER
+                  value: Other
+                - name: RCLONE_CONFIG_OVH_ENDPOINT
+                  value: https://s3.ca-east-tor.io.cloud.ovh.net
+                - name: RCLONE_CONFIG_OVH_REGION
+                  value: ca-east-tor
+                - name: RCLONE_CONFIG_B2_TYPE
+                  value: b2
+                - name: RCLONE_CONFIG_OFFSITE_TYPE
+                  value: crypt
+                - name: RCLONE_CONFIG_OFFSITE_REMOTE
+                  value: b2:androz2091-cluster-backups
+              envFrom:
+                - secretRef:
+                    name: offsite-copy-source # the key Longhorn uses for its bucket
+                - secretRef:
+                    name: offsite-copy-secrets
+              args:
+                - sync
+                - ovh:longhornbackups/backupstore
+                - offsite:longhorn/backupstore
+                - --fast-list # one listing instead of one per folder: Longhorn makes tens of thousands
+                - --use-server-modtime # the time in the listing, without one more request per file
+                - --transfers=16
+                - --bwlimit=40M
+                # a night deletes a few thousand blocks. Far more means something is wrong: stop and alert
+                - --max-delete=50000
+                - --stats=10m
+                - --stats-one-line
+                - --stats-log-level=NOTICE
+              resources:
+                requests:
+                  cpu: 100m
+                  memory: 512Mi
+                limits:
+                  memory: 2Gi

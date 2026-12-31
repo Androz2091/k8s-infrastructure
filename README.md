@@ -19,12 +19,22 @@ flowchart LR
         S3[("<b>OVH Object Storage</b><br/>backups<br/>")]
     end
 
+    subgraph USW["US West"]
+        B2[("<b>Backblaze B2</b><br/>encrypted copy<br/>")]
+    end
+
     Internet -->|HTTPS| DED
     DED <-->|WireGuard tunnel| VPS
     DED -->|nightly| S3
+    DED -->|nightly| B2
+
+    %% empty: keeps GitHub's zoom buttons off Backblaze
+    B2 ~~~ a[" "] ~~~ b[" "]
+    style a fill:none,stroke:none
+    style b fill:none,stroke:none
 ```
 
-This cluster hosts personal services as well as the tools of my freelance business. All applications run on the main worker node, while the control plane runs on a separate VPS. This allows the worker node to be replaced without rebuilding the cluster, while the control plane’s NVMe storage keeps etcd fast. The cost of this setup at OVH is roughly $60/month.
+This cluster hosts personal services as well as the tools of my freelance business. All applications run on the main worker node, while the control plane runs on a separate VPS. This allows the worker node to be replaced without rebuilding the cluster, while the control plane’s NVMe storage keeps etcd fast. The cost of this setup is roughly $60/month at OVH, and less than $10 at Backblaze.
 
 ### Access
 
@@ -75,7 +85,8 @@ One namespace per kind of app, one ArgoCD app per folder of `cluster-manifests/<
 - 1 local snapshot of each volume every 30 minutes. Retained for 24 hours.
 - 1 offsite backup (S3) of each volume every night. Retained for 30 days.
 - 1 `pg_dump` of every Postgres database every night ([below](#postgres-backups)). Retained for 30 days.
-- 1 etcd snapshot every 6 hours ([below](#etcd-snapshots)). Retained for 3 days on the VPS, and 30 days in S3 once its bucket exists (#54).
+- 1 etcd snapshot every 6 hours ([below](#etcd-snapshots)). Retained for 3 days on the VPS, and 90 days at Backblaze.
+- 1 encrypted copy of all the volume backups at Backblaze every night ([below](#offsite-copy)). What is deleted or replaced stays there for 90 days.
 
 Movies and TV shows are not backed up, considered as non-critical data.
 
@@ -115,11 +126,9 @@ When a release changes the search models, as 4.0 did, index the photos again: Ad
 
 ### etcd snapshots
 
-etcd holds everything the cluster knows that isn't in git: hand-made Secrets, PV bindings, Longhorn's volume list. A [CronJob](./cluster-manifests/kube-system/etcd-snapshot/cronjob.yaml) on the VPS saves it every 6 hours and keeps 3 days of copies in `/var/lib/etcd-snapshots` (root only: a snapshot holds every Secret in clear). Once `etcd-snapshot-secrets` exists, it also encrypts each one with rclone crypt and uploads it to the OVH bucket `etcdsnapshots` (Toronto). Its image is kubeadm's etcd one: after a Kubernetes upgrade, set it to the new `sudo crictl ps --name '^etcd$' -o yaml | grep image:`.
+etcd holds everything the cluster knows that isn't in git: hand-made Secrets, PV bindings, Longhorn's volume list. A [CronJob](./cluster-manifests/kube-system/etcd-snapshot/cronjob.yaml) on the VPS saves it every 6 hours and keeps 3 days of copies in `/var/lib/etcd-snapshots` (root only: a snapshot holds every Secret in clear). It also encrypts each one with rclone crypt and uploads it to [Backblaze](#offsite-copy), always as `etcd/etcd.db`: Backblaze keeps the previous ones for 90 days. Its image is kubeadm's etcd one: after a Kubernetes upgrade, set it to the new `sudo crictl ps --name '^etcd$' -o yaml | grep image:`.
 
-Set up once, like `pgdumps`: the bucket, owned by `backups-admin`, with a 30-day compliance object lock and an expiry rule at 31 days; the user `etcd-snapshot-upload`, allowed only `s3:PutObject`, `s3:AbortMultipartUpload` and `s3:ListMultipartUploadParts` on `etcdsnapshots/*`; `s3:GetObject` on `etcdsnapshots/*` for `backups-admin`; and the Secret `etcd-snapshot-secrets` in `kube-system` (`RCLONE_CONFIG_OVH_ACCESS_KEY_ID`, `RCLONE_CONFIG_OVH_SECRET_ACCESS_KEY`, `RCLONE_CONFIG_ETCD_PASSWORD`, `RCLONE_CONFIG_ETCD_PASSWORD2`), [sealed](#sealed-secrets). Keep both crypt passwords in the password manager.
-
-Restore, on the VPS (the API is down until the last step; a Mac copy comes from `rclone copy etcd:<date>/etcd-<time>.db .` with the `backups-admin` key). `etcdutl` comes from the release of the server's version:
+Restore, on the VPS (the API is down until the last step; without the VPS's own copies, take one from [Backblaze](#offsite-copy)). `etcdutl` comes from the release of the server's version:
 
 ```sh
 curl -LO https://github.com/etcd-io/etcd/releases/download/v3.6.6/etcd-v3.6.6-linux-amd64.tar.gz
@@ -132,6 +141,37 @@ sudo ./etcd-v3.6.6-linux-amd64/etcdutl snapshot restore <snapshot.db> --data-dir
   --name vps-ab240c42 --initial-cluster vps-ab240c42=https://10.8.0.1:2380 --initial-advertise-peer-urls https://10.8.0.1:2380 \
   --bump-revision 1000000000 --mark-compacted
 sudo mv /root/manifests.off/*.yaml /etc/kubernetes/manifests/
+```
+
+### Offsite copy
+
+The key Longhorn uses at OVH is in the cluster and can delete every backup. So a [CronJob](./cluster-manifests/kube-system/offsite-copy/cronjob.yaml) copies the bucket `longhornbackups` to another provider at 08:00 UTC, encrypted with rclone crypt: the private Backblaze bucket `androz2091-cluster-backups` (US West). The cluster's key there can add files but not delete them: a deletion only hides the file, and Backblaze removes it 90 days later (`Lifecycle Settings` > `Keep prior versions for 90 days`). More than 50,000 deletions in one night stop the job and send an alert.
+
+Set up once. The web console only makes keys that can also delete, so create the cluster's key with the master application key, then forget that one:
+
+```sh
+brew install b2-tools
+b2 account authorize   # asks for the master key's keyID and applicationKey
+b2 key create --bucket androz2091-cluster-backups cluster listBuckets,listFiles,readFiles,writeFiles
+b2 account clear
+```
+
+It goes with the two crypt passwords into the Secret `offsite-copy-secrets` in `kube-system`, [sealed](#sealed-secrets) like the others. Keep all four in the password manager: without the crypt passwords the copy can't be read.
+
+```yaml
+stringData:
+  RCLONE_CONFIG_B2_ACCOUNT: …            # keyID
+  RCLONE_CONFIG_B2_KEY: …                # applicationKey
+  RCLONE_CONFIG_OFFSITE_PASSWORD: …      # output of: rclone obscure '<password>'
+  RCLONE_CONFIG_OFFSITE_PASSWORD2: …     # output of: rclone obscure '<salt>'
+```
+
+Read it from the Mac, with the `RCLONE_CONFIG_B2_*` and `RCLONE_CONFIG_OFFSITE_*` variables of the CronJob:
+
+```sh
+rclone copy offsite:etcd/etcd.db .
+rclone copy offsite:longhorn <an S3 remote>:<new bucket>   # then set it as Longhorn's backup target and restore from there
+# as it was before an attack: add --b2-version-at "2026-12-30 07:00:00" (UTC)
 ```
 
 ### Admin access
