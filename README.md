@@ -208,6 +208,7 @@ Each app in the shared `db/postgresql` connects with its own role, scoped to its
 | `shlink`    | `home/shlink` |
 | `paperless` | `home/paperless` |
 | `bonds`     | `home/bonds` |
+| `invidious` | `home/invidious` |
 
 ### Sealed secrets
 

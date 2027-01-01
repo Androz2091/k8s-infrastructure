@@ -240,6 +240,11 @@ paperless-mcp.androz2091.fr {
     }
 }
 
+invidious.androz2091.fr {
+    import tinyauth_auth
+    reverse_proxy http://invidious.home.svc.cluster.local:80
+}
+
 prometheus-grafana.androz2091.fr {
     import tinyauth_auth
     reverse_proxy http://kube-prometheus-stack-grafana.monitoring.svc.cluster.local:80
