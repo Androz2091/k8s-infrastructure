@@ -6,7 +6,8 @@ metadata:
   labels:
     app: vaultwarden
 spec:
-  replicas: 1
+  # off since 2027-01-01: the vault moved to hosted Bitwarden (#273). The volume stays until that is proven; 1 turns it back on
+  replicas: 0
   # one SQLite file: never two servers on it, even for the seconds of a rolling update
   strategy:
     type: Recreate
